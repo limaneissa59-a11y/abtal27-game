@@ -3,7 +3,7 @@ const { Server } = require('socket.io');
 const app = express(), srv = http.createServer(app);
 const io = new Server(srv, { cors: { origin: process.env.ALLOWED_ORIGIN || '*' }, maxHttpBufferSize: 2e4 });
 const rooms = new Map(), GRACE = +process.env.GRACE_MS || 60000;
-app.get('/', (_, res) => res.sendFile(path.join(__dirname, 'index (3).html')));
+app.get('/', (_, res) => res.sendFile(path.join(__dirname, 'abtal27-v3.html')));
 app.get('/health', (_, res) => res.json({ ok: true, rooms: rooms.size }));
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
