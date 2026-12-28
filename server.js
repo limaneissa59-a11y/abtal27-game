@@ -3,9 +3,9 @@ const { Server } = require('socket.io');
 const app = express(), srv = http.createServer(app);
 const io = new Server(srv, { cors: { origin: process.env.ALLOWED_ORIGIN || '*' }, maxHttpBufferSize: 2e4 });
 const rooms = new Map(), GRACE = +process.env.GRACE_MS || 60000;
-app.get('/', (_, res) => res.sendFile(path.join(__dirname, 'abtal27-v3.html')));
+app.get('/', (_, res) => res.sendFile(path.join(__dirname, 'abtal.html')));
 app.get('/health', (_, res) => res.json({ ok: true, rooms: rooms.size }));
-
+app.use(express.static(__dirname));
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode = () => { let c; do c = Array.from({ length: 5 }, () => ABC[crypto.randomInt(ABC.length)]).join(''); while (rooms.has(c)); return c; };
 const player = (s, name) => ({ id: s.id, token: crypto.randomUUID(), name: String(name || 'لاعب').slice(0, 16), team: null, ready: false, timer: null });
