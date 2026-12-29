@@ -37,8 +37,8 @@
 #padMap button{font-size:13px;padding:5px}
 @media (orientation:landscape) and (max-height:600px){#menu{grid-template-areas:"v o" "v go" "v p" "v g"}#padscr h2{display:none}}
 #bPad{grid-area:g;padding:6px}
-</style></head><body>
-<title>أبطال 27</title>
+</style><link rel="manifest" href="app.json"><meta name="theme-color" content="#0b1630"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="logo192.png"><link rel="apple-touch-icon" href="logo192.png"></head><body>
+<title>ABTAL 27</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="لعبة كرة قدم ثلاثية الأبعاد تلعب في الهاتف أو الحاسوب. تختار منتخبا وتلعب مباراة ودية أو كأسا بخروج المغلوب مع ملعب وجمهور وإعادة الأهداف. A 3D football (soccer) match game with national teams, touch and keyboard controls, and a knockout cup.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Lalezar&display=swap">
@@ -151,7 +151,7 @@ td:nth-child(2){color:var(--muted);font-size:13px}
   </div>
 
   <div class="overlay" id="menu">
-    <h1 dir=ltr>أبطال 27</h1>
+    <h1 dir=ltr>ABTAL 27</h1>
     <div class="versus"><div class="card" id="card0"></div><div class="vs">ضد</div><div class="card" id="card1"></div></div>
     <button class="primary" id="go">ابدأ المباراة</button>
     <div class="opts" id="opts"></div>
@@ -179,7 +179,7 @@ td:nth-child(2){color:var(--muted);font-size:13px}
   <div class="overlay" id="lineup" hidden></div>
   <div class="overlay" id="padscr" hidden><h2>🎮 GAMEPAD MODE</h2><div id="padName"></div><div id="padLive" dir="ltr"></div><div id="padMap"></div><div style="display:flex;gap:8px"><button id="padReset">التوزيع الأصلي</button><button id="padBack">رجوع</button></div></div>
   <div id="toast" hidden></div>
-  <div id="intro"><h1 dir="ltr">أبطال 27</h1><button class="primary" id="enter">دخول اللعبة</button><small dir="ltr" style="font-size:12px;color:var(--muted);margin-top:-14px">Developer: ISSA LIMANE</small></div>
+  <div id="intro"><h1 dir="ltr">ABTAL 27</h1><button class="primary" id="enter">دخول اللعبة</button><small dir="ltr" style="font-size:12px;color:var(--muted);margin-top:-14px">Developer: ISSA LIMANE</small></div>
   <button id="gear" aria-label="الإعدادات">⚙️</button>
   <div id="rot" hidden><h2>أدر الهاتف بالعرض 📱</h2><p>فعّل التدوير التلقائي في الهاتف</p><button id="rotSkip">كمّل هكذا</button></div>
   <div id="err" hidden></div>
@@ -2201,7 +2201,7 @@ const oRe=rebuildPlayers; rebuildPlayers=()=>{
   oRe();
 };
 /* الإرهاق والإصابات */
-function injure(p){ if(window.ONLINE) return;
+function injure(p){ if(window.ONLINE||M.training) return;
   if(M.hurt[K(p)]) return; M.hurt[K(p)]=true;
   banner('🚑 إصابة',nm(p.team,p.num),2200);
   if(p.team===1&&M.used[1]<MAX){ let n=12; while(M.on[1].has(n)||M.outs.has('1-'+n)) n++; p.num=n; rebuildPlayers(); M.rec=[]; }
@@ -2532,7 +2532,7 @@ box.innerHTML='<h2>اللعب أونلاين</h2><div id="nStat">غير متصل
 q('#menu').after(box);
 const msg=t=>q('#nMsg').textContent=t;
 let saved=''; try{ saved=localStorage.getItem('abt_server')||''; }catch(e){}
-btn.onclick=()=>{ box.hidden=false; q('#menu').hidden=true; q('#nUrl').value=saved||(location.protocol.startsWith('http')?location.origin:''); };
+btn.onclick=()=>{ box.hidden=false; q('#menu').hidden=true; q('#nUrl').value='https://abtal27-game.onrender.com'; q('#nUrl').readOnly=true; };
 q('#nBack').onclick=()=>{ quit(); box.hidden=true; q('#menu').hidden=false; };
 
 const stat=t=>q('#nStat').textContent=t;
@@ -2630,7 +2630,7 @@ function apply(s){
   const was=M.state; [M.time,M.half,M.halfLen,M.state,M.golden]=s.m; M.rs={team:s.r}; M.ctrl=M.players[s.c]||M.ctrl;
   if(M.state==='end'&&was!=='end') result();
 }
-function result(){
+function result(){ if(window.ABTRank&&room&&M) ABTRank.report(room.code,role,M.teams[0].score,M.teams[1].score);
   const [a,b]=M.teams, me=NET.me, d=M.teams[me].score-M.teams[1-me].score, r=q('#result');
   r.innerHTML='<h2>'+(d>0?'فزت':d<0?'خسرت':'تعادل')+'</h2><h2 dir="ltr">'+a.score+' - '+b.score+'</h2><button class="primary">القائمة</button>';
   r.hidden=false; r.querySelector('button').onclick=toMenu;
@@ -2651,6 +2651,903 @@ const oUp=update; update=dt=>{
   M.players.forEach((p,i)=>{ const a=target.p[i]; a[0]+=a[2]*dt; a[1]+=a[3]*dt; p.x+=(a[0]-p.x)*k; p.z+=(a[1]-p.z)*k; });
   const b=M.ball, t=target.b; t[0]+=t[3]*dt; t[2]+=t[5]*dt; b.x+=(t[0]-b.x)*k; b.y+=(t[1]-b.y)*k; b.z+=(t[2]-b.z)*k;
   if((acc+=dt)>=1/30){ acc=0; sock.emit('input',{j:inputWorld(),s:I.sprint||I.keys.has('ShiftLeft')||I.keys.has('ShiftRight'),q:I.queue}); I.queue=null; }
+};
+})();
+</script>
+<script>
+(()=>{
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw27.js').catch(()=>{});
+let ev=null;
+const b=document.createElement('button'); b.className='ghost'; b.textContent='📲 ثبّت اللعبة على الهاتف'; b.hidden=true;
+document.querySelector('#enter').after(b);
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); ev=e; b.hidden=false; });
+b.onclick=async()=>{ if(!ev) return; ev.prompt(); await ev.userChoice; ev=null; b.hidden=true; };
+addEventListener('appinstalled',()=>b.hidden=true);
+})();
+</script>
+<style>
+#menu:not(.setup):not([hidden]){display:block;padding:0;overflow:hidden}
+#menu:not(.setup)>:not(#lob),#menu.setup>#lob{display:none!important}
+#lob{position:absolute;inset:0;direction:ltr;overflow:hidden;color:#fff;background:linear-gradient(transparent 68%,#106b33 68% 74%,#13833d 74% 80%,#106b33 80%),repeating-radial-gradient(circle at 50% 0,#14235a 0 7px,#2b3f86 7px 10px)}
+#lob #lst{position:absolute;width:920px;height:430px;left:50%;top:50%}
+#lst *{box-sizing:border-box}#lst>*{position:absolute}
+#lst button{font-family:var(--body);font-weight:800;color:#fff;cursor:pointer;margin:0;padding:0;width:auto;min-height:0}
+#lst i{font-style:normal;background:#ffc62b;color:#111;border-radius:5px;font-size:8px;padding:0 4px}
+#lst .nav{left:10px;top:46px;width:153px;display:grid;gap:3px}
+#lst .nav button{height:28.5px;border:1px solid #ffffff30;border-radius:8px;background:#070e28e6;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 9px;font-size:11px}
+#lst .nav button.on{background:#ffc62b;color:#111}
+#lst .slot{top:46px;width:226px;height:282px;border:2px dashed #ffc62b88;border-radius:14px;background:#0004 center/cover;font-size:14px}
+#lst .slot.has{color:transparent!important;border-style:solid}
+#lst .play{left:632px;top:295px;width:278px;height:33px;border:0;background:#ffc62b;color:#0b1130;font-size:21px;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+#lst .tile{top:334px;width:146px;height:90px;border:1px solid #ffffff38;border-radius:8px;background:linear-gradient(#134a55,#070e22);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding-bottom:5px;font-size:11px}
+#lst .tile b{font-size:38px;line-height:1.3}
+#lst .sq{left:632px;top:138px;width:278px;height:152px;background:#14803c;border:2px solid #fff5;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px}
+#lst .sq div{border:2px solid #ffc62b;border-radius:8px 8px 36px 36px;background:#111c52;display:grid;place-content:center;text-align:center;color:#ffe08a;font:800 13px var(--body)}
+#lst .sq small{color:#fff;font-size:8px}
+.back{grid-column:1/-1}
+.pg{font-size:22px;text-align:center;grid-column:1/-1}
+#menu.setup>.pg{display:block}
+#menu.setup[data-p]>#tm1,#menu.setup[data-p]>.x,#menu.setup[data-p] .opt:has(#selMode){display:none!important}
+#menu.setup:not([data-p=friendly])>.f,#menu.setup:not([data-p=friendly]) .opt:has([data-k=kind]),#menu.setup[data-p]>#bPlayers{display:none!important}
+#box{z-index:20!important;position:absolute;inset:0;background:#000b;display:grid;place-items:center;z-index:5;direction:rtl}
+#box>div{grid-template-columns:1fr 1fr;width:min(560px,94%)!important}#box h2,#box p,#box .opts,#boxX{grid-column:1/-1;margin:0}#box button{font-size:15px!important;padding:9px!important;margin:0!important;min-height:0!important;width:100%!important}#box h2{font-size:20px}
+#lob{background:
+ radial-gradient(ellipse 22% 30% at 8% 0,#fff9 0,#9fd0ff33 40%,transparent 100%),
+ radial-gradient(ellipse 22% 30% at 92% 0,#fff9 0,#9fd0ff33 40%,transparent 100%),
+ linear-gradient(#0000 61%,#dfe8ff55 61% 61.6%,#0000 61.6%),
+ linear-gradient(#0000 66%,#0006 66%,#0000 74%),
+ linear-gradient(#0000 66%,#14763a 66%) ,
+ radial-gradient(#ffd77a55 1px,#0000 2px) 0 0/17px 13px,
+ radial-gradient(#8fb8ff44 1px,#0000 2px) 7px 5px/23px 17px,
+ linear-gradient(#050a1c,#0d1b45 42%,#182a5c 61%)!important}
+#lob::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;background:repeating-linear-gradient(105deg,#ffffff12 0 7%,#0000 7% 14%)}
+#lob #lst{z-index:1}
+#lst>div[data-a=soon]:not(.sq){opacity:1!important}
+#lst>div[data-a=soon]:not(.sq)>div[dir=rtl]{color:#fff!important;font-size:13px!important;font-weight:800;text-shadow:0 1px 3px #000}
+#box[hidden]{display:none}
+#box>div{background:#0f1a44;border:2px solid #ffc62b;border-radius:16px;padding:18px;width:min(440px,90%);max-height:92%;overflow:auto;display:grid;gap:10px;text-align:center}
+</style>
+<script>
+(()=>{
+const m=$('#menu'), lob=document.createElement('div'); lob.id='lob';
+const soon=' <i>قريباً</i>';
+const nav=[['home','الرئيسية','🏠'],['cups','البطولات','🏆'],['career','المسيرة المهنية','💼'],['squad','التشكيلة','👥'],['players','تطوير اللاعبين','📊'],['train','مركز التدريب','🔺'],['soon','Ultimate Team'+soon,'👥'],['set','الإعدادات','⚙️'],['soon','اللغة','🌐']];
+const tiles=[['friendly','مباراة ودية','🆚'],['world','كأس العالم','🏆'],['ucl','دوري أبطال أوروبا','✨'],['train','مركز التدريب','⚽'],['soon','Ultimate Team'+soon,'🛡️'],['stad','اختيار الملعب','🏟️']];
+lob.innerHTML='<div id="lst"><div style="left:54px;top:8px;font:italic 900 26px var(--body)">👑 ABTAL <span style="color:#ffc62b">27</span></div><div class="nav">'
++nav.map((n,i)=>`<button data-a="${n[0]}" class="${i?'':'on'}"><span dir="rtl">${n[1]}</span><span>${n[2]}</span></button>`).join('')+'</div>'
++[169,399].map((x,i)=>`<button class="slot" data-s="${i}" style="left:${x}px">＋<br>أضف صورة اللاعب</button>`).join('')
++'<div data-a="soon" style="cursor:pointer;left:632px;top:40px;width:278px;text-align:center"><div style="font:italic 900 25px var(--body);color:#ffc62b;text-shadow:0 3px #6b4700">ULTIMATE TEAM</div><div dir="rtl" style="font-size:11px">ابنِ فريقك الأسطوري'+soon+'</div></div><div class="sq" data-a="soon">'
++['91 ST','88 LW','87 RW','86 CM','84 CB','85 GK'].map(s=>`<div>${s.split(' ')[0]}<small>${s.split(' ')[1]}</small></div>`).join('')
++'</div><button class="play" disabled style="cursor:default;opacity:.6">قريباً</button>'
++tiles.map((t,i)=>`<button class="tile" data-a="${t[0]}" style="left:${10+i*150.8}px"><b>${t[2]}</b><span dir="rtl">${t[1]}</span></button>`).join('')+'</div>';
+m.appendChild(lob);
+const back=document.createElement('button'); back.className='ghost back'; back.textContent='→ الرجوع للرئيسية'; m.prepend(back);
+back.style.display='none';
+const title=document.createElement('h2'); title.className='pg'; back.after(title);
+[...m.querySelectorAll(':scope>button')].forEach(b=>{ if(/المسيرة|TACTIC/.test(b.textContent)) b.classList.add('x'); if(/أونلاين|GAMEPAD/.test(b.textContent)) b.classList.add('f'); });
+const help=m.querySelector('.help'); if(help) help.classList.add('f');
+const box=document.createElement('div'); box.id='box'; box.hidden=true; lob.appendChild(box);
+const modal=h=>{ box.innerHTML='<div>'+h+'<button class="ghost" id="boxX">رجوع</button></div>'; box.hidden=false; $('#boxX').onclick=()=>box.hidden=true; };
+const view=s=>{ box.hidden=true; m.classList.toggle('setup',s); back.style.display=s?'':'none'; m.scrollTop=0; fit(); };
+back.onclick=()=>view(false);
+const page=(k,mode,name)=>{ S.mode=mode; if(mode!=='friendly') S.kind=TEAMS[ids(TOURS[mode].t)[0]].type||'nat'; fixPick(); save(); m.dataset.p=k; title.textContent=name; view(true); const sel=$('#selMode'); if(sel) sel.value=mode; drawMenu(); };
+const friendly=()=>page('friendly','friendly','مباراة ودية'), world=()=>page('world','wc','كأس العالم'), ucl=()=>page('ucl','ucl','دوري أبطال أوروبا');
+const cups=()=>{ modal('<h2>اختر البطولة</h2>'+Object.entries(TOURS).map(([k,v])=>`<button class="primary" data-t="${k}">${v.n}</button>`).join('')); box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>page(b.dataset.t,b.dataset.t,TOURS[b.dataset.t].n)); };
+const stadium=()=>{ modal('<h2>اختيار الملعب</h2><div class="opts" id="stOpts"></div>'); renderOpts('#stOpts',PRE.filter(o=>['stad','night','weather'].includes(o[0]))); };
+const dev=()=>modal('<h2>🚧</h2><p style="font-size:18px">هذا الطور في مرحلة التطوير</p>');
+const press=t=>{ const b=[...m.querySelectorAll(':scope button')].find(b=>!lob.contains(b)&&b.textContent.includes(t)); if(b) b.click(); };
+const act={home(){},train:()=>window.ABTTrain.open(),setup:friendly,stad:stadium,cups,friendly,world,ucl,
+career:()=>press('المسيرة'),squad:()=>$('#tm1')&&$('#tm1').click(),players:()=>$('#bPlayers').click(),set:()=>$('#gear').click(),soon:dev};
+const pick=document.createElement('input'); pick.type='file'; pick.accept='image/*';
+const slots=lob.querySelectorAll('.slot'); let cur=0;
+const paint=(i,u)=>{ slots[i].style.backgroundImage=`url(${u})`; slots[i].classList.add('has'); };
+slots.forEach((b,i)=>{ b.onclick=()=>{ cur=i; pick.value=''; pick.click(); }; try{ const u=localStorage.getItem('abtalHero'+i); if(u) paint(i,u); }catch(e){} });
+pick.onchange=()=>{ const f=pick.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ const k=Math.min(1,700/im.height), c=document.createElement('canvas'); c.width=im.width*k; c.height=im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); const u=c.toDataURL('image/png'); paint(cur,u); try{ localStorage.setItem('abtalHero'+cur,u); }catch(e){ toast('الصورة كبيرة، لن تُحفظ'); } URL.revokeObjectURL(im.src); }; im.src=URL.createObjectURL(f); };
+lob.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act[b.dataset.a]());
+lob.querySelectorAll('[data-a],.sq').forEach(b=>{ if(b.textContent.includes('Ultimate Team')||b.classList.contains('sq')||b.textContent.includes('ULTIMATE')){ b.onclick=null; b.disabled=true; b.style.cursor='default'; b.style.pointerEvents='none'; b.style.opacity='.55'; } });
+function fit(){ const w=lob.clientWidth,h=lob.clientHeight; if(w) $('#lst').style.transform=`translate(-50%,-50%) scale(${Math.min(w/920,h/430)})`; }
+new ResizeObserver(fit).observe(lob);
+document.addEventListener('click',e=>{ if(e.target.id==='quit'||e.target.id==='rMenu') view(false); },true);
+})();
+</script>
+<style>
+#evp{position:absolute;left:399px;top:46px;width:226px;height:282px;border:2px solid #ffc62b;border-radius:14px;background:#0b1438f2;padding:7px;display:flex;flex-direction:column;gap:5px;direction:rtl}
+#evp header{display:flex;justify-content:space-between;align-items:center;font:italic 900 17px var(--body);color:#ffc62b}
+#lst #evp button,#evm button{font:800 10px var(--body);border:1px solid #ffc62b77;border-radius:7px;background:#17245a;color:#fff;padding:4px 6px;margin:0;width:auto;min-height:0;cursor:pointer}
+#lst #evp button.on,#evm button.on,#lst #evp button.go,#evm button.go{background:#ffc62b;color:#0b1130}
+#lst #evp button:disabled,#evm button:disabled{opacity:.6}
+.evt{display:flex;justify-content:space-between}
+.evl{flex:1;overflow:auto;display:grid;gap:5px;align-content:start;touch-action:pan-y}
+.evc{border:1px solid #ffffff2a;border-radius:9px;background:#111c4d;overflow:hidden;text-align:right;color:#fff;font:600 10px var(--body);padding-bottom:5px}
+.evc img{width:100%;height:70px;object-fit:cover;display:block}
+.evc div{padding:2px 7px;overflow-wrap:anywhere}.evc b{font-size:12px;color:#ffe08a}
+#evm{position:absolute;inset:0;z-index:30;background:#000c;display:grid;place-items:center;direction:rtl}
+#evm[hidden]{display:none}
+#evm form,#evm>div{width:min(460px,94%);max-height:94%;overflow:auto;background:#0f1a44;border:2px solid #ffc62b;border-radius:14px;padding:12px;display:grid;gap:7px;color:#fff;font:700 12px var(--body)}
+#evm input,#evm textarea,#evm select{width:100%;box-sizing:border-box;background:#17245a;color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:7px;font:600 14px var(--body)}
+#evm .row{display:flex;gap:6px;justify-content:space-between;align-items:center}
+</style>
+<script>
+(()=>{
+const lob=$('#lob'), old=lob.querySelector('[data-s="1"]'); if(!old) return;
+const KEY='abtalEvents', PIN='abtalEvPin';
+const read=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const write=(k,v)=>{ try{ localStorage.setItem(k,v); return true; }catch(e){ toast('تعذّر الحفظ: الذاكرة ممتلئة أو غير متاحة'); return false; } };
+let list=[]; try{ list=JSON.parse(read(KEY))||[]; }catch(e){}
+const today=()=>{ const d=new Date(); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const status=e=>{ const t=today(); if(e.start>t) return 'up'; if(e.end<t) return 'past'; return (new Date(t)-new Date(e.start))/864e5<3?'new':'now'; };
+const TABS={new:'جديدة',now:'حالية',up:'قادمة',past:'سابقة'};
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab=null, unlocked=false;
+const p=document.createElement('div'); p.id='evp'; old.replaceWith(p);
+const m=document.createElement('div'); m.id='evm'; m.hidden=true; lob.appendChild(m);
+m.addEventListener('keydown',e=>e.stopPropagation());
+function draw(){
+  const cur=tab||Object.keys(TABS).find(k=>list.some(e=>status(e)===k))||'new';
+  const items=list.filter(e=>status(e)===cur).sort((a,b)=>a.start.localeCompare(b.start));
+  p.innerHTML='<header><span dir="ltr">EVENTS</span><button id="evA">⚙ إدارة</button></header><div class="evt">'
+  +Object.entries(TABS).map(([k,v])=>`<button data-k="${k}" class="${k===cur?'on':''}">${v} ${list.filter(e=>status(e)===k).length}</button>`).join('')+'</div><div class="evl">'
+  +(items.map(e=>`<div class="evc">${e.img?`<img src="${h(e.img)}" alt="">`:''}<div><b>${h(e.name)}</b></div><div>${h(e.desc)}</div><div>من ${h(e.start)} إلى ${h(e.end)}</div><div><button class="go" data-go="${h(e.id)}" ${cur==='up'||cur==='past'?'disabled':''}>${cur==='up'?'قريباً':cur==='past'?'انتهى':'دخول الحدث'}</button></div></div>`).join('')||'<div class="evc"><div>لا توجد أحداث هنا حالياً</div></div>')+'</div>';
+  p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ tab=b.dataset.k; draw(); });
+  p.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>enter(list.find(e=>e.id===b.dataset.go)));
+  p.querySelector('#evA').onclick=gate;
+}
+function enter(e){
+  if(!e||!['new','now'].includes(status(e))) return draw();
+  if(e.mode==='friendly') lob.querySelector('[data-a=friendly]').click();
+  else { lob.querySelector('.nav [data-a=cups]').click(); const b=lob.querySelector(`#box [data-t="${e.mode}"]`); if(b) b.click(); }
+}
+const close=()=>{ m.hidden=true; draw(); };
+const show=html=>{ m.innerHTML=html; m.hidden=false; const x=m.querySelector('#evX'); if(x) x.onclick=close; };
+function gate(){ if(document.body.classList.contains('sa')) admin(); }
+function admin(){
+  show('<div><div class="row"><b>إدارة الأحداث</b><button id="evX">إغلاق</button></div><button class="go" id="evN">＋ حدث جديد</button>'
+  +list.map((e,i)=>`<div class="row"><span>${h(e.name)} (${TABS[status(e)]})</span><span><button data-e="${i}">تعديل</button> <button data-d="${i}">حذف</button></span></div>`).join('')+'</div>');
+  m.querySelector('#evN').onclick=()=>edit(-1);
+  m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(+b.dataset.e));
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='تأكيد الحذف؟'; return; } const next=list.filter((x,i)=>i!==+b.dataset.d); window.abtalPublish('events',JSON.stringify(next)).then(ok=>{ if(ok&&write(KEY,JSON.stringify(next))) list=next; admin(); draw(); }); });
+}
+function edit(i){
+  const e=list[i]||{name:'',desc:'',start:today(),end:today(),mode:'friendly',img:''}; let img=e.img;
+  show(`<form><b>${i<0?'حدث جديد':'تعديل الحدث'}</b><input id="evName" placeholder="اسم الحدث" maxlength="40" required value="${h(e.name)}"><textarea id="evDesc" placeholder="الوصف" maxlength="200">${h(e.desc)}</textarea><label>تاريخ البداية<input type="date" id="evS" required value="${h(e.start)}"></label><label>تاريخ النهاية<input type="date" id="evF" required value="${h(e.end)}"></label><label>زر الدخول يفتح<select id="evMode"><option value="friendly">مباراة ودية</option>${Object.entries(TOURS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label><label>صورة الحدث<input type="file" id="evImg" accept="image/*"></label><div class="row"><button class="go">حفظ</button><button type="button" id="evB">رجوع</button></div></form>`);
+  const q=s=>m.querySelector(s); q('#evMode').value=e.mode; q('#evB').onclick=admin;
+  q('#evImg').onchange=ev=>{ const f=ev.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ const k=Math.min(1,600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=im.width*k; c.height=im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); img=c.toDataURL('image/jpeg',.8); URL.revokeObjectURL(im.src); toast('الصورة جاهزة'); }; im.onerror=()=>toast('تعذّر فتح الصورة'); im.src=URL.createObjectURL(f); };
+  q('form').onsubmit=ev=>{ ev.preventDefault(); const n={id:e.id||'e'+Date.now(),name:q('#evName').value.trim(),desc:q('#evDesc').value.trim(),start:q('#evS').value,end:q('#evF').value,mode:q('#evMode').value,img};
+    if(!n.name) return toast('اكتب اسم الحدث'); if(n.end<n.start) return toast('تاريخ النهاية قبل البداية');
+    const next=[...list]; if(i<0) next.push(n); else next[i]=n; window.abtalPublish('events',JSON.stringify(next)).then(ok=>{ if(ok&&write(KEY,JSON.stringify(next))){ list=next; tab=status(n); admin(); draw(); } }); };
+}
+addEventListener('abtal-content',()=>{ try{ list=JSON.parse(read(KEY))||[]; }catch(e){} draw(); });
+draw(); setInterval(draw,60000); document.addEventListener('visibilitychange',draw);
+})();
+</script>
+<style>
+#pwp{position:absolute;left:169px;top:46px;width:226px;height:282px;border:2px solid #ffc62b;border-radius:14px;background:linear-gradient(160deg,#1d2f7a,#0a1236 65%,#5a4308);padding:7px;display:flex;flex-direction:column;gap:4px;text-align:center;color:#fff;font-family:var(--body);overflow:hidden}
+.pwh{font:italic 900 13px var(--body);color:#ffc62b}
+#pwp.locked{background:rgba(0,0,0,.45)}
+.pwl{flex:1;display:grid;place-content:center;gap:14px;color:#fff}
+.pwl strong{font:italic 900 24px/1.35 var(--body);letter-spacing:1px;text-shadow:0 2px 8px #000}
+.pwl span{font:900 22px var(--body);text-shadow:0 2px 8px #000}
+.pwi{position:relative;flex:1;min-height:0;display:grid;place-items:center;font-size:70px}
+.pwi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pwr{position:absolute;left:4px;top:4px;z-index:1;display:grid;font:900 28px var(--body);color:#ffe08a;text-shadow:0 2px 6px #000;line-height:1}
+.pwr small{font-size:11px;color:#fff}
+.pwn{font:900 16px var(--body);border-top:2px solid #ffc62b;padding-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pwc{font-size:10px;color:#cdd8ff;min-height:13px}
+#lst #pwp button{font:800 11px var(--body);border-radius:8px;border:1px solid #ffc62b;background:#ffc62b;color:#0b1130;padding:5px;margin:0;width:100%;min-height:0;cursor:pointer}
+#lst #pwp button#pwA{background:#17245a;color:#fff}
+.pwb{display:grid;grid-template-columns:2fr 1fr;gap:5px}
+</style>
+<script>
+(()=>{
+const lob=$('#lob'), old=lob.querySelector('[data-s="0"]'), m=$('#evm'); if(!old||!m) return;
+const KEY='abtalPOTW';
+const POTW_LOCKED=true; // غيّرها إلى false لعرض لاعب الأسبوع
+const read=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const write=(k,v)=>{ try{ localStorage.setItem(k,v); return true; }catch(e){ toast('تعذّر الحفظ: الذاكرة ممتلئة أو غير متاحة'); return false; } };
+let d={name:'',rate:'',pos:'',club:'',info:'',img:read('abtalHero0')||''}; try{ d=JSON.parse(read(KEY))||d; }catch(e){}
+const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const card=()=>`<div class="pwi"><div class="pwr">${h(d.rate||'--')}<small>${h(d.pos)}</small></div>${d.img?`<img src="${h(d.img)}" alt="">`:'👤'}</div><div class="pwn">${h(d.name||'اسم اللاعب')}</div><div class="pwc">${h(d.club)}</div>`;
+const p=document.createElement('div'); p.id='pwp'; old.replaceWith(p);
+let unlocked=false;
+const show=html=>{ m.innerHTML=html; m.hidden=false; const x=m.querySelector('#pwX'); if(x) x.onclick=()=>m.hidden=true; };
+function draw(){
+  p.classList.toggle('locked',POTW_LOCKED);
+  if(POTW_LOCKED){ p.innerHTML='<div class="pwl"><strong dir="ltr">PLAYER OF<br>THE WEEK</strong><span>قريباً...</span></div><button id="pwA">⚙ إدارة</button>'; p.querySelector('#pwA').onclick=gate; return; }
+  p.innerHTML='<div class="pwh" dir="ltr">PLAYER OF THE WEEK</div>'+card()+'<div class="pwb"><button id="pwV">عرض اللاعب</button><button id="pwA">⚙ إدارة</button></div>';
+  p.querySelector('#pwV').onclick=()=>show(`<div style="text-align:center"><div class="pwh" dir="ltr">PLAYER OF THE WEEK</div><div style="height:220px;display:flex;flex-direction:column">${card()}</div><div style="white-space:pre-wrap">${h(d.info)}</div><button id="pwX">إغلاق</button></div>`);
+  p.querySelector('#pwA').onclick=gate;
+}
+function gate(){ if(document.body.classList.contains('sa')) edit(); }
+function edit(){
+  let img=d.img;
+  const f=(id,label,v,extra='')=>`<label>${label}<input id="${id}" value="${h(v)}" ${extra}></label>`;
+  show(`<form><b>لاعب الأسبوع</b>${f('pwName','الاسم',d.name,'required maxlength="30"')}${f('pwRate','التقييم',d.rate,'type="number" min="1" max="99" required')}${f('pwPos','المركز',d.pos,'maxlength="12"')}${f('pwClub','النادي',d.club,'maxlength="30"')}<label>معلومات<textarea id="pwInfo" maxlength="300">${h(d.info)}</textarea></label><label>صورة اللاعب<input type="file" id="pwImg" accept="image/*"></label><div class="row"><button class="go">حفظ</button><button type="button" id="pwX">إلغاء</button></div></form>`);
+  const q=s=>m.querySelector(s);
+  q('#pwImg').onchange=ev=>{ const file=ev.target.files[0]; if(!file) return; const im=new Image(); im.onload=()=>{ const k=Math.min(1,600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=im.width*k; c.height=im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); img=c.toDataURL('image/webp',.85); URL.revokeObjectURL(im.src); toast('الصورة جاهزة'); }; im.onerror=()=>toast('تعذّر فتح الصورة'); im.src=URL.createObjectURL(file); };
+  q('form').onsubmit=ev=>{ ev.preventDefault(); const n={name:q('#pwName').value.trim(),rate:q('#pwRate').value,pos:q('#pwPos').value.trim(),club:q('#pwClub').value.trim(),info:q('#pwInfo').value.trim(),img}; if(!n.name) return toast('اكتب اسم اللاعب'); window.abtalPublish('potw',JSON.stringify(n)).then(ok=>{ if(ok&&write(KEY,JSON.stringify(n))){ d=n; m.hidden=true; draw(); } }); };
+}
+addEventListener('abtal-content',()=>{ try{ d=JSON.parse(read(KEY))||d; }catch(e){} draw(); });
+draw();
+})();
+</script>
+<style>
+body:not(.sa) #evA,body:not(.sa) #pwA{display:none!important}
+#saB{display:none}body.sa #lst #saB{display:block;position:absolute;left:250px;top:10px;padding:5px 10px;border-radius:8px;border:1px solid #ffc62b;background:#ffc62b;color:#0b1130;font:800 11px var(--body);cursor:pointer}
+#saN{position:absolute;left:380px;top:12px;width:250px;font:700 10px var(--body);color:#ffe08a;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script>
+(()=>{
+const ADMIN_API=''; // ضع هنا رابط سيرفر الإدارة https
+const api=(ADMIN_API||localStorage.getItem('abtalApiTest')||'').replace(/\/$/,'');
+const m=$('#evm'), st=$('#lst'); if(!m||!st) return;
+const q=s=>m.querySelector(s), h=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+let token=localStorage.getItem('abtalToken')||'', data={};
+const call=async(url,method='GET',b)=>{ const r=await fetch(api+url,{method,headers:{'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:b&&JSON.stringify(b)}); const j=await r.json(); if(!r.ok) throw Object.assign(new Error(j.error||'فشل الطلب'),{status:r.status}); return j; };
+const setAdmin=v=>document.body.classList.toggle('sa',v);
+const publish=async patch=>{ try{ await call('/content','PUT',patch); Object.assign(data,patch); toast('تم النشر لكل اللاعبين'); return true; }catch(e){ toast('لم يُنشر: '+e.message); return false; } };
+window.abtalPublish=(k,v)=>publish({[k]:JSON.parse(v)});
+const note=document.createElement('div'); note.id='saN'; st.appendChild(note);
+function apply(){
+  if(data.events) localStorage.setItem('abtalEvents',JSON.stringify(data.events));
+  if(data.potw) localStorage.setItem('abtalPOTW',JSON.stringify(data.potw));
+  for(const t of TEAMS) if(data.teams&&data.teams[t.c]) t.r=data.teams[t.c];
+  if(data.tours){ for(const k in TOURS) delete TOURS[k]; Object.assign(TOURS,data.tours); if(S.mode!=='friendly'&&!TOURS[S.mode]) S.mode='friendly'; }
+  note.textContent=data.notice||''; note.title=data.notice||'';
+  dispatchEvent(new Event('abtal-content'));
+}
+const show=html=>{ m.innerHTML=html; m.hidden=false; const x=q('#saX'); if(x) x.onclick=()=>m.hidden=true; };
+function login(){
+  if(!api) return toast('لم يتم ربط سيرفر الإدارة بعد');
+  show('<form><b>SUPER ADMIN</b><input id="saE" type="email" placeholder="البريد" required><input id="saP" type="password" placeholder="كلمة المرور" required><div class="row"><button class="go">دخول</button><button type="button" id="saX">إغلاق</button></div></form>');
+  q('form').onsubmit=async ev=>{ ev.preventDefault(); try{ token=(await call('/login','POST',{email:q('#saE').value,password:q('#saP').value})).token; localStorage.setItem('abtalToken',token); setAdmin(true); panel(); }catch(e){ toast(e.message); } };
+}
+function panel(){
+  show('<div><div class="row"><b dir="ltr">ADMIN PANEL</b><button id="saX">إغلاق</button></div><button id="a1">الأحداث</button><button id="a2">لاعب الأسبوع</button><button id="a3">تقييم الفرق</button><button id="a4">البطولات</button><button id="a5">رسالة اللوبي (جوائز وتحديات)</button><button id="a6">إعدادات اللعبة</button><button id="a7">تسجيل الخروج</button></div>');
+  q('#a1').onclick=()=>$('#evA').click(); q('#a2').onclick=()=>$('#pwA').click(); q('#a3').onclick=teams; q('#a4').onclick=tours; q('#a5').onclick=notice;
+  q('#a6').onclick=()=>{ m.hidden=true; $('#gear').click(); };
+  q('#a7').onclick=()=>{ token=''; localStorage.removeItem('abtalToken'); setAdmin(false); m.hidden=true; };
+}
+const form=(title,fields,save)=>{ show(`<form><b>${title}</b>${fields}<div class="row"><button class="go">نشر</button><button type="button" id="saK">رجوع</button></div></form>`); q('#saK').onclick=panel; q('form').onsubmit=ev=>{ ev.preventDefault(); save(); }; };
+function teams(){
+  form('تقييم الفرق',`<select id="tS">${TEAMS.map((t,i)=>`<option value="${i}">${h(t.n)}</option>`).join('')}</select><input id="tR" type="number" min="1" max="99" required>`,async()=>{ const t=TEAMS[q('#tS').value], v=+q('#tR').value; if(await publish({teams:{...data.teams,[t.c]:v}})) t.r=v; });
+  const sync=()=>q('#tR').value=TEAMS[q('#tS').value].r; q('#tS').onchange=sync; sync();
+}
+function tours(){
+  form('البطولات',`<select id="cS">${Object.entries(TOURS).map(([k,v])=>`<option value="${k}">${h(v.n)}</option>`).join('')}<option value="">＋ بطولة جديدة</option></select><input id="cN" placeholder="اسم البطولة" required maxlength="30"><textarea id="cT" placeholder="رموز الفرق: ALG MAR ..." dir="ltr" required></textarea><button type="button" id="cD">حذف البطولة</button>`,async()=>{
+    const k=q('#cS').value, codes=q('#cT').value.trim().toUpperCase().split(/\s+/), need=k?TOURS[k].t.split(' ').length:0;
+    const known=ids(codes.join(' ')); if(known.length!==codes.length||known.some(i=>i===undefined||i<0)||new Set(codes).size!==codes.length) return toast('رمز فريق غير صحيح أو مكرر');
+    if(need?codes.length!==need:![8,16].includes(codes.length)) return toast('عدد الفرق المطلوب: '+(need||'8 أو 16'));
+    const next={...TOURS,[k||'t'+Date.now()]:{n:q('#cN').value.trim(),f:k?TOURS[k].f:'g',t:codes.join(' ')}};
+    if(await publish({tours:next})){ data.tours=next; apply(); tours(); } });
+  const sync=()=>{ const v=TOURS[q('#cS').value]; q('#cN').value=v?v.n:''; q('#cT').value=v?v.t:''; q('#cD').hidden=!v||['wc','ucl'].includes(q('#cS').value); }; q('#cS').onchange=sync; sync();
+  q('#cD').onclick=async()=>{ const b=q('#cD'); if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='تأكيد الحذف؟'; return; } const next={...TOURS}; delete next[q('#cS').value]; if(await publish({tours:next})){ data.tours=next; apply(); tours(); } };
+}
+function notice(){ form('رسالة اللوبي',`<textarea id="nT" maxlength="120">${h(data.notice||'')}</textarea>`,async()=>{ if(await publish({notice:q('#nT').value.trim()})) apply(); }); }
+const b=document.createElement('button'); b.id='saB'; b.textContent='ADMIN PANEL'; b.onclick=panel; st.appendChild(b);
+// الدخول المخفي: ضغطة مطولة (ثانيتين) على شعار ABTAL 27
+const logo=st.firstElementChild; let timer;
+logo.style.userSelect='none'; logo.oncontextmenu=e=>e.preventDefault();
+logo.onpointerdown=()=>timer=setTimeout(()=>document.body.classList.contains('sa')?panel():login(),2000);
+logo.onpointerup=logo.onpointerleave=logo.onpointercancel=()=>clearTimeout(timer);
+if(api){ call('/content').then(d=>{ data=d; apply(); }).catch(()=>{}); if(token) call('/me').then(()=>setAdmin(true)).catch(e=>{ if(e.status===401){ token=''; localStorage.removeItem('abtalToken'); } }); }
+})();
+</script>
+<style>
+#trn .drills,#trr .drills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:520px}
+#trn .drills button{display:flex;flex-direction:column;gap:2px;padding:8px;text-align:center}
+#trn .drills small{font-weight:500;font-size:11px;color:var(--muted)}#trn .drills em{font-style:normal;color:var(--gold);font-size:12px}
+#trn select{width:100%;max-width:520px;padding:8px;border-radius:10px;background:var(--panel2);color:var(--text);font:700 14px var(--body)}
+#trh{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(11,22,48,.88);border:1px solid var(--gold);border-radius:12px;padding:3px 10px;text-align:center;width:max-content;max-width:calc(100% - 100px);font-size:11px;line-height:1.6}
+#trh b{font-size:14px;color:var(--gold);display:block;font-variant-numeric:tabular-nums}
+#trh button{font-size:11px;padding:2px 10px;margin:1px}
+#trx{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(184px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;direction:ltr}
+#trx button{width:58px;height:44px;font-size:12px;padding:0;touch-action:none}
+body.training #score,body.training #pc,body.training #tm2,body.training #pause button:not(#resume):not(#quit):not(#bSound):not(#trRestart),body:not(.training) #trRestart{display:none!important}
+</style>
+<div class="overlay" id="trn" hidden></div>
+<div class="overlay" id="trr" hidden></div>
+<script>
+(()=>{
+const KEY='abtalTraining', HOLD='abtalTrainHold', W=HL;
+try{ const h=JSON.parse(localStorage.getItem(HOLD)); if(h){ Object.assign(S,h); save(); localStorage.removeItem(HOLD); } }catch(e){}
+const best=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
+/* goal: الهدف المطلوب لاجتياز التحدي */
+const DRILLS={
+  pass:{n:'التمرير',i:'🎯',d:'10 تمريرات للزميل المحدد خلال 60 ثانية',goal:10,time:60,cam:'tv'},
+  shoot:{n:'التسديد',i:'⚽',d:'10 محاولات: هدف = 1، في الزاوية المحددة = 2. اجمع 6',goal:6,tries:10,cam:'behind'},
+  dribble:{n:'المراوغة',i:'🔶',d:'اعبر 8 بوابات بالترتيب في أقل من 25 ثانية',goal:25,cam:'tv'},
+  control:{n:'التحكم بالكرة',i:'🛡️',d:'احتفظ بالكرة 30 ثانية داخل المربع ضد مدافعين',goal:30,cam:'near'},
+  freekick:{n:'الركلات الحرة',i:'🧱',d:'5 ركلات فوق أو حول الحائط. سجّل 2',goal:2,tries:5,cam:'behind'},
+  penalty:{n:'ركلات الجزاء',i:'🥅',d:'5 ركلات. سجّل 3',goal:3,tries:5,cam:'behind'}
+};
+const pick={team:S.home,num:9};
+let T=null;
+const $t=$('#trn'), $r=$('#trr');
+const hud=document.createElement('div'); hud.id='trh'; hud.hidden=true; $('#hud').appendChild(hud);
+const extra=document.createElement('div'); extra.id='trx'; extra.hidden=true; extra.innerHTML='<button data-q="through">بينية</button><button data-q="skill">مهارة</button>'; $('#hud').appendChild(extra);
+extra.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(M&&!M.paused&&M.state==='play') I.queue={type:b.dataset.q,t:.6}; }));
+const again=document.createElement('button'); again.className='ghost'; again.id='trRestart'; again.textContent='🔁 إعادة التمرين'; $('#resume').after(again);
+again.onclick=()=>{ $('#pause').hidden=true; run(T.id); };
+
+function squad(t){ const size=S.size; S.size=11; const q=ABT.load(TEAMS[t]); S.size=size; return q.xi.slice(1); }
+function open(){
+  $('#menu').hidden=true; $r.hidden=true; $t.hidden=false;
+  const d=TEAMS[pick.team], nums=squad(pick.team); if(!nums.includes(pick.num)) pick.num=nums[nums.length-1];
+  const b=best();
+  $t.innerHTML='<h2>مركز التدريب</h2><select id="trTeam"></select><select id="trNum"></select><div class="drills">'
+    +Object.entries(DRILLS).map(([k,v])=>`<button data-d="${k}"><span>${v.i} ${v.n}</span><small>${v.d}</small><em>${b[k]?(b[k].done?'✅ ':'')+'أفضل: '+b[k].v+(k==='dribble'?' ث':''):'—'}</em></button>`).join('')
+    +'</div><button class="ghost" id="trBack">رجوع</button>';
+  const ts=$('#trTeam'); TEAMS.forEach((x,i)=>ts.add(new Option(x.n,i,false,i===pick.team)));
+  const ns=$('#trNum'); nums.forEach(n=>ns.add(new Option('#'+n+' '+info(d,n).name,n,false,n===pick.num)));
+  ts.onchange=()=>{ pick.team=+ts.value; open(); }; ns.onchange=()=>pick.num=+ns.value;
+  $t.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>run(x.dataset.d));
+  $('#trBack').onclick=()=>{ $t.hidden=true; if(T) toMenu(); else $('#menu').hidden=false; };
+}
+
+/* ---- أدوات الملعب ---- */
+function prop(geo,color,x,y,z,flat){
+  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:!!flat,opacity:flat?.8:1}));
+  m.position.set(x,y,z); if(flat) m.rotation.x=-Math.PI/2; scene.add(m); T.props.push(m); return m;
+}
+const cone=(x,z,c)=>prop(new THREE.ConeGeometry(.32,.8,10),c||0xff7a00,x,.4,z);
+const ringAt=(x,z)=>prop(new THREE.RingGeometry(1.3,1.7,28),0x3ddc84,x,.07,z,true);
+function clearProps(){ T.props.forEach(m=>{ scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); T.props=[]; T.mark=null; }
+const scenery=v=>{ crowdMeshes.forEach(g=>g.visible=v); };
+
+function run(id){
+  const def=DRILLS[id];
+  if(!T){
+    const held={size:S.size,cam:S.cam,movie:S.movie,radar:S.radar,mode:S.mode};
+    T={held,props:[]};
+    try{ localStorage.setItem(HOLD,JSON.stringify(held)); }catch(e){}
+  } else clearProps();
+  $t.hidden=$r.hidden=true; Snd.init();
+  const nums=squad(pick.team); if(!nums.includes(pick.num)) pick.num=nums[nums.length-1];
+  S.size=11; S.movie=false; S.radar=false; S.cam=def.cam; cup=null;
+  const opp=TEAMS.findIndex((x,i)=>i!==pick.team);
+  startMatch(pick.team,opp);
+  $('#lineup').hidden=true; M.paused=false;
+  const mine=team(0), me=mine.find(p=>p.num===pick.num)||mine[mine.length-1];
+  const others=mine.filter(p=>p!==me&&!p.gk), foes=team(1).filter(p=>!p.gk);
+  const mates=id==='pass'?others.slice(-3):[];
+  const defs=foes.slice(0,id==='control'?2:id==='freekick'?3:0);
+  const keep=new Set([me,...mates,...defs,keeperOf(1)]);
+  M.players.forEach(p=>{ if(!keep.has(p)) scene.remove(p.m.root); });
+  M.players=M.players.filter(p=>keep.has(p));
+  M.on=null; M.training=true; M.ctrl=me; M.rec=[];
+  Object.assign(T,{id,def,me,mates,defs,gk:keeperOf(1),score:0,tries:0,t:0,wait:0,kt:-1,gate:0,done:false,target:null});
+  document.body.classList.add('training'); hud.hidden=extra.hidden=false; scenery(false);
+  $('#banner').classList.remove('show');
+  build(); attempt(); panel();
+  banner(def.n,def.d,2200);
+}
+/* عناصر ثابتة لكل تمرين */
+function build(){
+  const id=T.id;
+  if(id==='pass'){ T.spots=[[-4,0],[10,-13],[22,2],[8,13]]; [T.me,...T.mates].forEach((p,i)=>{ p.spot=T.spots[i]; }); T.mark=ringAt(0,0); T.spots.forEach(([x,z])=>cone(x,z-2.2)); }
+  if(id==='dribble'){ T.gates=Array.from({length:8},(_,i)=>[-24+i*7,i%2?6:-6]); T.gates.forEach(([x,z])=>{ cone(x,z-2); cone(x,z+2); }); T.mark=ringAt(...T.gates[0]); }
+  if(id==='control') for(let x=-15;x<=15;x+=5) for(const z of [-12,12]) cone(x,z,0xffc533);
+  if(id==='control') for(let z=-8;z<=8;z+=4) for(const x of [-15,15]) cone(x,z,0xffc533);
+  if(id==='shoot') T.mark=prop(new THREE.PlaneGeometry(1.7,GH),0x3ddc84,W+.05,GH/2,0,true), T.mark.rotation.set(0,Math.PI/2,0);
+}
+const place=(p,x,z,h)=>Object.assign(p,{x,z,tx:x,tz:z,h,vx:0,vz:0,dx:0,dz:0,act:null,actT:0,kickT:0,cd:0,prot:0,hold:0,skillT:0});
+function ball(x,z,owner){ Object.assign(M.ball,{x,y:BR,z,vx:0,vy:0,vz:0,owner,last:owner,target:null,shot:null,meet:null,passT:0,off:null}); }
+function newTarget(holder){
+  const l=[T.me,...T.mates].filter(p=>p!==holder&&p!==T.target);
+  T.target=l[Math.floor(Math.random()*l.length)];
+}
+/* بداية محاولة جديدة */
+function attempt(){
+  const id=T.id, H=Math.PI/2;
+  T.wait=0; T.kt=-1; I.queue=null; I.charging=false; I.press=false;
+  M.state='play'; M.ctrl=T.me; M.noOff=true;
+  place(T.gk,W-1.2,0,-H);
+  if(id==='pass'){ [T.me,...T.mates].forEach(p=>place(p,p.spot[0],p.spot[1],H)); ball(T.me.x+.8,T.me.z,T.me); T.target=null; newTarget(T.me); }
+  if(id==='shoot'){ const z=rnd(-12,12); place(T.me,W-22,z,H); ball(T.me.x+.8,z,T.me); T.side=Math.random()<.5?-1:1; T.mark.position.z=T.side*(GHW-.85); }
+  if(id==='dribble'){ T.gate=0; T.t=0; place(T.me,-30,0,H); ball(-29.2,0,T.me); T.mark.position.set(T.gates[0][0],.07,T.gates[0][1]); }
+  if(id==='control'){ T.t=0; place(T.me,-4,0,H); ball(-3.2,0,T.me); T.defs.forEach((p,i)=>place(p,10,i?7:-7,-H)); }
+  if(id==='penalty'||id==='freekick'){
+    const x=id==='penalty'?W-11:W-rnd(19,23), z=id==='penalty'?0:rnd(-13,13);
+    T.allow=true; setRestart(id,0,x,z); T.allow=false;
+    if(id==='freekick'){ /* الحائط يغطي الزاوية القريبة */
+      const near=z>=0?1:-1, gx=W-x, gz=near*1.8-z, len=hyp(gx,gz), ux=gx/len, uz=gz/len;
+      T.defs.forEach((p,i)=>place(p,x+ux*9.15-uz*(i-1)*.8,z+uz*9.15+ux*(i-1)*.8,Math.atan2(-ux,-uz)));
+      place(T.gk,W-.8,-near*1.2,-H);
+    }
+  }
+}
+function fmt(){
+  const d=T.def;
+  if(T.id==='pass') return 'تمريرات '+T.score+'/'+d.goal+' · ⏱ '+Math.max(0,Math.ceil(d.time-T.t));
+  if(T.id==='dribble') return 'بوابة '+T.gate+'/8 · ⏱ '+T.t.toFixed(1);
+  if(T.id==='control') return '⏱ '+Math.min(d.goal,T.t).toFixed(1)+' ثانية من '+d.goal;
+  return (T.id==='shoot'?'نقاط ':'أهداف ')+T.score+'/'+d.goal+' · محاولة '+Math.min(d.tries,T.tries+1)+'/'+d.tries;
+}
+function panel(){
+  if(hud.dataset.id!==T.id){ hud.dataset.id=T.id;
+    hud.innerHTML='<span></span><b></b><button data-a="reset">🔁 إعادة</button><button data-a="list">📋 التمارين</button>';
+    hud.querySelector('[data-a=reset]').onclick=()=>run(T.id);
+    hud.querySelector('[data-a=list]').onclick=()=>{ M.paused=true; open(); };
+  }
+  hud.firstChild.textContent=T.def.i+' '+T.def.n+' · '+info(M.teams[0].d,T.me.num).name; hud.children[1].textContent=fmt();
+}
+function finish(passed,value){
+  if(T.done) return; T.done=true; M.state='trend'; Snd.whistle(2);
+  const b=best(), old=b[T.id]||{}, low=T.id==='dribble', valid=value!=null;
+  const v=valid&&(old.v==null||(low?value<old.v:value>old.v))?value:old.v;
+  if(v!=null){ b[T.id]={v,done:!!(old.done||passed)}; try{ localStorage.setItem(KEY,JSON.stringify(b)); }catch(e){ toast('تعذر حفظ النتيجة'); } }
+  $r.innerHTML='<h1>'+(passed?'أحسنت! 🏆':'حاول مرة أخرى')+'</h1><h2>'+T.def.n+'</h2><h2>'+(valid?value+(low?' ثانية':''):'—')+'</h2><div>'+T.def.d+'</div><button class="primary" id="trA">🔁 إعادة التمرين</button><button class="ghost" id="trB">📋 تمرين آخر</button><button class="ghost" id="trC">القائمة الرئيسية</button>';
+  $r.hidden=false;
+  $('#trA').onclick=()=>run(T.id); $('#trB').onclick=()=>{ M.paused=true; open(); }; $('#trC').onclick=()=>toMenu();
+}
+/* نهاية محاولة (تسديد/ركلات) أو خطأ */
+function end(msg,points){
+  if(T.wait>0||T.done) return;
+  const id=T.id;
+  banner(msg,'',900); T.wait=1.3; M.state='trwait'; I.charging=false;
+  if(T.def.tries){ T.tries++; T.score+=points||0; }
+}
+function after(){
+  if(T.def.tries&&T.tries>=T.def.tries) return finish(T.score>=T.def.goal,T.score);
+  if(T.id==='control') return finish(false,+T.t.toFixed(1));
+  if(T.id==='pass'){ const p=T.me; T.wait=0; M.state='play'; M.ctrl=p; place(p,p.spot[0],p.spot[1],Math.PI/2); ball(p.x+.8,p.z,p); newTarget(p); return; }
+  attempt();
+}
+function step(dt){
+  const b=M.ball, id=T.id, me=T.me;
+  M.en={}; M.hurt={}; M.noOff=true;
+  if(T.done) return;
+  if(I.charging) I.charge=Math.min(1,I.charge+dt*1.2);
+  if(id==='pass'){ T.t+=dt; if(T.t>=T.def.time) return finish(T.score>=T.def.goal,T.score); }
+  if(T.wait>0){
+    T.wait-=dt; if(!b.owner){ physics(b,dt); if(Math.abs(b.x)>W+1.9){ b.x=Math.sign(b.x)*(W+1.9); b.vx=0; } }
+    M.players.forEach(p=>{ tick(p,dt); p.dx=p.dz=0; move(p,dt); });
+    if(T.wait<=0) after(); return;
+  }
+  if(M.state==='restart'){ M.rs.t=Math.min(M.rs.t,5); updateRestart(dt); if(M.state==='play') T.kt=0; return; }
+  M.players.forEach(p=>tick(p,dt)); M.chase=[[],[]];
+  for(const p of M.players){
+    p.dx=p.dz=0;
+    if(HU(p)) userControl(p,dt);
+    else if(p.gk) keeper(p,dt);
+    else if(id==='pass'){ if(b.target===p) receiveRun(p,7); else goTo(p,p.spot[0],p.spot[1],5); }
+    else if(id==='control'&&p.team===1&&!p.act) goTo(p,b.x,b.z,T.t<1.5?2:4.6+Math.min(1.4,T.t*.05));
+  }
+  M.players.forEach(p=>move(p,dt)); separate(); moveBall(dt);
+  if(T.wait>0||M.state!=='play') return;
+  contacts(dt);
+  if(T.wait>0||M.state!=='play') return;
+  if(id==='shoot'&&T.kt<0&&me.x>W-12){ me.x=W-12; if(b.owner===me) b.x=Math.min(b.x,W-11.2); }
+  if(T.kt>=0) T.kt+=dt;
+  if(T.def.tries){
+    if(b.owner===T.gk) return end('تصدى الحارس');
+    if(b.owner&&b.owner.team===1) return end('اصطدمت بالحائط');
+    if(T.kt>4||(T.kt>.8&&hyp(b.vx,b.vz)<1.2)) return end('ضاعت المحاولة');
+  }
+  if(id==='dribble'){
+    T.t+=dt; const [gx,gz]=T.gates[T.gate];
+    if(b.owner===me&&Math.abs(me.x-gx)<1&&Math.abs(me.z-gz)<2){
+      T.gate++; Snd.kick(1);
+      if(T.gate>=8) return finish(T.t<=T.def.goal,+T.t.toFixed(1));
+      T.mark.position.set(T.gates[T.gate][0],.07,T.gates[T.gate][1]);
+    }
+  }
+  if(id==='control'){
+    T.t+=dt;
+    if(b.owner&&b.owner.team===1) return end('خسرت الكرة');
+    if(Math.abs(b.x)>15.5||Math.abs(b.z)>12.5) return end('خرجت من المربع');
+    if(T.t>=T.def.goal) return finish(true,T.def.goal);
+  }
+  if(id==='pass'&&T.target) T.mark.position.set(T.target.x,.07,T.target.z);
+}
+/* ربط التدريب بمحرك اللعبة دون تغيير المباريات */
+const oUp=update; update=dt=>{ if(M&&M.training){ step(dt); return; } oUp(dt); };
+const oSR=setRestart; setRestart=(type,ti,x,z)=>{ if(M&&M.training&&!T.allow) return end('خرجت الكرة'); oSR(type,ti,x,z); };
+const oGoal=goalScored; goalScored=s=>{
+  if(!M||!M.training) return oGoal(s);
+  M.ball.owner=null; M.ball.target=null; M.ball.shot=null;
+  if(s!==1||!T.def.tries) return end('خرجت الكرة');
+  Snd.swell(.6,1.2);
+  const corner=T.id==='shoot'&&M.ball.z*T.side>1.2;
+  end(corner?'هدف في الزاوية! +2':'هدف!',corner?2:1);
+};
+const oKick=kickBall; kickBall=(p,...a)=>{ oKick(p,...a); if(M&&M.training&&p===T.me&&T.kt<0&&T.def.tries) T.kt=0; };
+const oRec=receive; receive=p=>{
+  const from=M.ball.last; oRec(p);
+  if(!M||!M.training||T.id!=='pass'||p.team!==0||!from||from===p||M.ball.owner!==p) return;
+  if(p===T.target){ T.score++; Snd.swell(.3,.4); if(T.score>=T.def.goal) return finish(true,T.score); }
+  newTarget(p);
+};
+const oDraw=draw; draw=()=>{ if(ABT.R.m) ABT.R.m.root.visible=!(M&&M.training); if(M&&M.training) panel(); oDraw(); };
+const oMenu=toMenu; toMenu=()=>{
+  const was=T;
+  if(T){ clearProps(); Object.assign(S,T.held); save(); try{ localStorage.removeItem(HOLD); }catch(e){} T=null; scenery(true); }
+  document.body.classList.remove('training'); hud.hidden=extra.hidden=true; hud.dataset.id=''; $t.hidden=$r.hidden=true;
+  oMenu(); if(was) $('#banner').classList.remove('show');
+};
+window.ABTTrain={open,run,get state(){ return T; }};
+})();
+</script>
+<script src="firebase-config.js"></script>
+<script>
+/* ABTAL 27 - الحسابات والمزامنة السحابية (Firebase Authentication + Firestore) */
+(()=>{
+'use strict';
+const VER='13.5.1', META='abtalSync', CHUNK=200000, MAX=3000000;
+const synced=k=>['malaab','malaab_pl','malaab_voice','abt_career','abt_careers','abtalTraining','abtalCoins','abt_ut'].includes(k)||k.startsWith('abt_sq_');
+const hash=s=>{ let a=2166136261; for(let i=0;i<s.length;i++){ a^=s.charCodeAt(i); a=Math.imul(a,16777619); } return (a>>>0).toString(36)+'.'+s.length; };
+const local=()=>{ const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(synced(k)) o[k]=localStorage.getItem(k); } return o; };
+const meta=()=>{ try{ return JSON.parse(localStorage.getItem(META))||{}; }catch(e){ return {}; } };
+
+/* ---------- الواجهة ---------- */
+const css=document.createElement('style');
+css.textContent='#acB{position:absolute;right:10px;top:6px;padding:5px 12px;border-radius:8px;border:1px solid #ffc62b;background:#070e28e6;color:#fff;font:800 11px var(--body);cursor:pointer}'
++'#acc{position:fixed;inset:0;z-index:66;background:#000c;display:grid;place-items:center;direction:rtl;color:#fff;font:700 13px var(--body);text-align:center}#acc[hidden]{display:none}'
++'#acc>div{width:min(420px,94%);max-height:94%;overflow:auto;background:#0f1a44;border:2px solid #ffc62b;border-radius:16px;padding:14px;display:grid;gap:8px}#acc h2{font-size:22px}#acc button{padding:10px}#acc .g{background:#fff;color:#111}#acc .f{background:#1877f2}';
+css.textContent+='#gate{position:absolute;inset:0;z-index:30;overflow:auto;display:flex;background:radial-gradient(circle at 50% 120%,#1d7a3a,#0b1630 65%);direction:rtl;color:#fff;font:700 14px var(--body);text-align:center}'
++'#gate>div{margin:auto;width:min(340px,92%);display:grid;gap:8px;padding:10px 0}#gate h1{font-size:40px}#gate p{margin:0}#gate button{padding:10px;font-size:15px}#gate small{color:#a9b6da;font-size:11px}#gate .g{background:#fff;color:#111}#gate .f{background:#1877f2}';
+document.head.appendChild(css);
+const box=document.createElement('div'); box.id='acc'; box.hidden=true; document.querySelector('#app').appendChild(box);
+const btn=document.createElement('button'); btn.id='acB'; btn.textContent='☁️ حسابي';
+const stage=document.querySelector('#lst'); if(stage) stage.appendChild(btn);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let auth=null, db=null, user=null, busy=null, status='', note='', asking=false, loading=null;
+const setStatus=t=>{ status=t; const e=box.querySelector('#acS'); if(e) e.textContent=t; };
+const load=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>{ s.remove(); no(new Error('sdk')); }; document.head.appendChild(s); });
+function init(){
+  if(!window.ABTAL_FIREBASE) return Promise.resolve(false);
+  return loading||(loading=(async()=>{
+    for(const n of ['app','auth','firestore']) await load('https://www.gstatic.com/firebasejs/'+VER+'/firebase-'+n+'-compat.js');
+    if(!firebase.apps.length) firebase.initializeApp(window.ABTAL_FIREBASE);
+    auth=firebase.auth(); db=firebase.firestore(); auth.languageCode='ar';
+    if(window.ABTAL_FIREBASE.authEmulator) auth.useEmulator(window.ABTAL_FIREBASE.authEmulator);
+    auth.getRedirectResult().catch(e=>{ note=explain(e); render(); });
+    auth.onAuthStateChanged(u=>{ user=u; status=''; if(u) passed('account'); render(); if(u) sync(); });
+    return true;
+  })().catch(e=>{ loading=null; throw e; }));
+}
+
+/* ---------- Firestore ---------- */
+const col=uid=>db.collection('users').doc(uid).collection('saves');
+async function readCloud(uid){
+  const snap=await col(uid).get({source:'server'}), docs={};
+  snap.forEach(d=>docs[d.id]=d.data());
+  const out={};
+  for(const id in docs){ const m=docs[id]; if(id.includes('~')||!m.n) continue;
+    let v=''; for(let i=0;i<m.n;i++){ const c=docs[id+'~'+i]; if(!c) throw new Error('incomplete'); v+=c.d; }
+    if(hash(v)!==m.hash) throw new Error('corrupt');
+    out[m.key]={v,n:m.n};
+  }
+  return out;
+}
+/* كل عنصر يكتب دفعة واحدة: إما كاملاً أو لا شيء */
+async function writeKey(uid,key,value,oldN){
+  const id=encodeURIComponent(key), batch=db.batch(), c=col(uid);
+  const n=value==null?0:Math.max(1,Math.ceil(value.length/CHUNK));
+  for(let i=0;i<n;i++) batch.set(c.doc(id+'~'+i),{d:value.slice(i*CHUNK,(i+1)*CHUNK)});
+  for(let i=n;i<oldN;i++) batch.delete(c.doc(id+'~'+i));
+  if(value==null) batch.delete(c.doc(id)); else batch.set(c.doc(id),{key,n,hash:hash(value),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await batch.commit();
+}
+
+/* ---------- المزامنة ---------- */
+function ask(title,text,yes,no){
+  return new Promise(res=>{
+    asking=true; box.hidden=false;
+    box.innerHTML='<div><h2>'+title+'</h2><p>'+text+'</p><button class="primary" id="acY">'+yes+'</button><button id="acN">'+no+'</button></div>';
+    const done=v=>{ asking=false; box.hidden=true; res(v); };
+    box.querySelector('#acY').onclick=()=>done(true); box.querySelector('#acN').onclick=()=>done(false);
+  });
+}
+const inMatch=()=>typeof M!=='undefined'&&!!M;
+function sync(){
+  if(!user||!db||asking) return busy||Promise.resolve();
+  return busy||(busy=run().catch(e=>{ setStatus(e&&e.code==='permission-denied'?'⛔ قواعد قاعدة البيانات ترفض الوصول':e&&e.name==='QuotaExceededError'?'⛔ ذاكرة الهاتف ممتلئة':'📴 لم تتم المزامنة، سنعيد المحاولة'); }).finally(()=>busy=null));
+}
+async function run(){
+  const uid=user.uid; setStatus('🔄 جارٍ المزامنة…');
+  const cloud=await readCloud(uid), here=local(), m=meta(), known=m.uid===uid, base=known?m.base:{};
+  const up=[], down=[], conflict=[];
+  for(const k of new Set([...Object.keys(here),...Object.keys(cloud),...Object.keys(base)])){
+    const L=here[k], C=cloud[k]&&cloud[k].v;
+    if(L===C) continue;
+    if(known){
+      const lc=(L==null?undefined:hash(L))!==base[k], cc=(C==null?undefined:hash(C))!==base[k];
+      if(lc&&!cc) up.push(k); else if(cc&&!lc) down.push(k); else conflict.push(k);
+    } else conflict.push(k);
+  }
+  if(!known){
+    const hasC=Object.keys(cloud).length, hasL=Object.keys(here).length;
+    if(!hasC){
+      if(hasL&&m.uid&&!await ask('حساب مختلف','بيانات هذا الهاتف تعود لحساب آخر. هل تنسخها إلى هذا الحساب الجديد؟','نعم، انسخها','لا، سجّل الخروج')) return auth.signOut();
+      up.push(...conflict.splice(0));
+    } else if(!hasL) down.push(...conflict.splice(0));
+  }
+  if(conflict.length){
+    if(inMatch()) return setStatus('⏸ تكتمل المزامنة بعد المباراة');
+    const useCloud=await ask('أي تقدم تريد؟','يوجد تقدم مختلف في السحابة وعلى هذا الهاتف. الذي لا تختاره سيُستبدل.','☁️ استرجع من السحابة','📱 احتفظ بتقدم هذا الهاتف');
+    (useCloud?down:up).push(...conflict);
+  }
+  if(down.length&&inMatch()) return setStatus('⏸ تكتمل المزامنة بعد المباراة');
+  if(!user||user.uid!==uid) return;
+  const next={}; for(const k in here) if(cloud[k]&&cloud[k].v===here[k]) next[k]=hash(here[k]);
+  for(const k in base) if(!(k in next)&&(here[k]!=null||cloud[k])) next[k]=base[k];
+  let skipped=0;
+  for(const k of up){
+    const v=here[k]==null?null:here[k];
+    if(v&&v.length>MAX){ skipped++; continue; }
+    await writeKey(uid,k,v,cloud[k]?cloud[k].n:0);
+    if(v==null) delete next[k]; else next[k]=hash(v);
+  }
+  /* التنزيل: إن فشل أي حفظ نعيد القديم */
+  const old=down.map(k=>[k,localStorage.getItem(k)]);
+  try{ for(const k of down){ if(cloud[k]){ localStorage.setItem(k,cloud[k].v); next[k]=hash(cloud[k].v); } else { localStorage.removeItem(k); delete next[k]; } } }
+  catch(e){ for(const [k,v] of old){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(x){} } throw e; }
+  localStorage.setItem(META,JSON.stringify({uid,base:next}));
+  if(down.length) return location.reload(); /* اللعبة تقرأ البيانات عند التشغيل */
+  setStatus(skipped?'⚠️ تمت المزامنة، لكن ملفاً كبيراً (الصوت) لم يُرفع':'✅ محفوظ في السحابة');
+}
+
+/* ---------- تسجيل الدخول ---------- */
+const provider=id=>id==='google.com'?new firebase.auth.GoogleAuthProvider():new firebase.auth.FacebookAuthProvider();
+function explain(e){
+  const c=e&&e.code;
+  if(c==='auth/account-exists-with-different-credential') return 'هذا البريد مسجل بوسيلة أخرى. ادخل بها أولاً ثم اربط الحساب من هنا.';
+  if(c==='auth/credential-already-in-use'||c==='auth/email-already-in-use') return 'هذا الحساب مربوط بلاعب آخر، لا يمكن ربطه مرتين.';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request') return 'أُلغي تسجيل الدخول';
+  if(c==='auth/network-request-failed') return 'لا يوجد اتصال بالإنترنت';
+  if(c==='auth/unauthorized-domain') return 'أضف رابط اللعبة إلى Authorized domains في Firebase';
+  if(c==='auth/operation-not-allowed') return 'فعّل وسيلة الدخول هذه في Firebase Authentication';
+  return 'تعذر تسجيل الدخول'+(c?' ('+c+')':'');
+}
+async function go(id,link){
+  note='';
+  const p=provider(id);
+  try{ await (link?user.linkWithPopup(p):auth.signInWithPopup(p)); note=link?'✅ تم الربط':''; }
+  catch(e){
+    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){ await (link?user.linkWithRedirect(p):auth.signInWithRedirect(p)); return; }
+    note=explain(e);
+  }
+  render();
+}
+/* ---------- شاشة الدخول أول مرة (مثل فري فاير) ---------- */
+const GATE='abtalLogin';
+let gateEl=null;
+const passed=how=>{ try{ localStorage.setItem(GATE,how); }catch(e){} if(gateEl){ gateEl.remove(); gateEl=null; } };
+function gate(){
+  let done=null; try{ done=localStorage.getItem(GATE); }catch(e){}
+  if(done||user||gateEl) return;
+  gateEl=document.createElement('div'); gateEl.id='gate';
+  gateEl.innerHTML='<div><h1 dir="ltr">ABTAL 27</h1><p>سجّل دخولك لحفظ تقدمك</p><button class="g" data-g="google.com">الدخول بـ Google</button><button class="f" data-g="facebook.com">الدخول بـ Facebook</button><button data-g="guest">دخول كضيف</button><small>الضيف: يضيع تقدمك إذا حذفت اللعبة</small><p id="gateMsg"></p></div>';
+  document.querySelector('#app').appendChild(gateEl);
+  const say=t=>gateEl.querySelector('#gateMsg').textContent=t;
+  gateEl.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.g;
+    if(id==='guest') return passed('guest');
+    if(!window.ABTAL_FIREBASE) return say('تسجيل الدخول لم يُفعَّل بعد، ادخل كضيف');
+    if(!auth){ say('جارٍ الاتصال… اضغط مرة أخرى بعد لحظات'); return connect(); }
+    say(''); go(id);
+  });
+}
+document.querySelector('#enter').addEventListener('click',gate);
+function render(){
+  const gm=gateEl&&gateEl.querySelector('#gateMsg'); if(gm&&note) gm.textContent=note;
+  if(asking||box.hidden) return;
+  let h='<h2>☁️ حسابي</h2>';
+  if(!window.ABTAL_FIREBASE) h+='<p>نظام الحسابات لم يُفعَّل بعد. تقدمك محفوظ على هذا الهاتف فقط.</p>';
+  else if(!auth) h+='<p>'+(note||'جارٍ الاتصال…')+'</p>';
+  else if(!user) h+='<p>أول دخول ينشئ حسابك. وعلى هاتف جديد ادخل بنفس الوسيلة لاسترجاع تقدمك.</p><button class="g" data-in="google.com">تسجيل / دخول بـ Google (Gmail)</button><button class="f" data-in="facebook.com">تسجيل / دخول بـ Facebook</button>';
+  else {
+    const have=user.providerData.map(p=>p.providerId);
+    h+='<p>'+esc(user.displayName||user.email||'لاعب')+'<br><small dir="ltr">'+esc(user.email||'')+'</small></p><p id="acS">'+esc(status)+'</p><button id="acSync">مزامنة الآن</button>'
+      +[['google.com','Google'],['facebook.com','Facebook']].map(([id,n])=>have.includes(id)?'<div>✅ مربوط بـ '+n+'</div>':'<button data-link="'+id+'">ربط الحساب بـ '+n+'</button>').join('')
+      +'<button id="acOut">تسجيل الخروج</button>';
+  }
+  if(auth&&note) h+='<p>'+esc(note)+'</p>';
+  box.innerHTML='<div>'+h+'<button id="acX">إغلاق</button></div>';
+  box.querySelector('#acX').onclick=()=>box.hidden=true;
+  box.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>go(b.dataset.in));
+  box.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>go(b.dataset.link,true));
+  const s=box.querySelector('#acSync'); if(s) s.onclick=()=>sync();
+  const o=box.querySelector('#acOut'); if(o) o.onclick=async()=>{ await sync(); await auth.signOut(); note=''; render(); };
+}
+const connect=()=>init().then(()=>render()).catch(()=>{ note='تعذر الاتصال بخدمة الحسابات. تحقق من الإنترنت.'; render(); });
+btn.onclick=()=>{ note=''; box.hidden=false; render(); connect(); };
+if(window.ABTAL_FIREBASE) connect();
+setInterval(()=>{ if(!document.hidden) sync(); },20000);
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>sync());
+window.ABTCloud={sync,get user(){ return user; },get status(){ return status; }};
+})();
+</script>
+<style>#ut{position:fixed;inset:0;z-index:60;overflow:auto;direction:rtl;color:#fff;font:600 13px var(--body);background:radial-gradient(ellipse at 50% -10%,#3d5bd055,transparent 55%),linear-gradient(#070b1f,#0b2a1c);padding:env(safe-area-inset-top) 8px 20px}
+#ut[hidden]{display:none}#ut header{display:flex;justify-content:space-between;align-items:center;font-size:15px}#ut em{color:#ffc62b}
+#ut nav{display:flex;gap:4px;overflow-x:auto}#ut button{width:auto;min-height:0;margin:2px;padding:7px 11px;border:1px solid #ffc62b66;border-radius:8px;background:#15204c;color:#fff;font:700 12px var(--body);white-space:nowrap}
+#ut button:disabled{opacity:.45}#ut nav button:disabled{opacity:1;background:#ffc62b;color:#111}
+#ut .r{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#111a40;border-radius:10px;padding:9px;margin:6px 0}
+#ut .g{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#ut input{width:100%;box-sizing:border-box;padding:8px}
+.uc{width:104px;padding:6px;text-align:center;color:#14100a;border-radius:14px 14px 40% 40%;background:linear-gradient(150deg,#fff2b0,#c99a2e);box-shadow:0 6px 14px #0008;transition:transform .2s;animation:ucin .4s}
+.uc:hover{transform:perspective(400px) rotateY(12deg)}.uc b{font-size:20px}.uc small{font-size:9px}.uc strong{display:block;font-size:11px}
+.uc .ph{width:46px;height:46px;margin:auto;border-radius:50%;background:#0003 center/cover;font-size:24px;line-height:46px}.uc .s{display:grid;grid-template-columns:1fr 1fr;font-size:9px;direction:ltr}
+.uc.BRONZE{background:linear-gradient(150deg,#e7b48a,#8a5330)}.uc.SILVER{background:linear-gradient(150deg,#fff,#9aa6b4)}.uc.RARE{background:linear-gradient(150deg,#ffe9a0,#ff9d2e)}
+.uc.SPECIAL,.uc.TOTW{background:linear-gradient(150deg,#39406e,#0c0f24);color:#ffd76a}.uc.HERO{background:linear-gradient(150deg,#c04bd8,#45156b);color:#fff}.uc.ICON{background:linear-gradient(150deg,#fff,#e6d6a8)}.uc.TEAM{background:linear-gradient(150deg,#2f7bff,#07205c);color:#fff}
+.pitch{border:2px solid #fff5;border-radius:12px;background:repeating-linear-gradient(#17642f 0 40px,#1b7036 40px 80px);padding:6px}.pitch>div{display:flex;justify-content:space-around;margin:6px 0;gap:2px}.pitch .uc{width:min(92px,19vw);padding:3px}.pitch .s,.pitch small{display:none}.uc[data-on]{outline:3px solid #fff}
+#ut .new{position:fixed;inset:0;z-index:2;background:#000d;display:grid;place-content:center;justify-items:center}
+@keyframes ucin{from{opacity:0;transform:rotateY(90deg)}}@media(prefers-reduced-motion:reduce){.uc{animation:none;transition:none}}
+</style>
+<script>
+(()=>{
+const KEY='abt_ut', Q=s=>document.querySelector(s), day=()=>new Date().toLocaleDateString('en-CA');
+const week=()=>'w'+Math.floor((Date.now()/864e5+3)/7);
+const FM={'4-3-3':[4,3,3],'4-4-2':[4,4,2],'4-2-3-1':[4,2,3,1],'3-5-2':[3,5,2]};
+const COACH=['—','الدوري الإسباني','الدوري الإنجليزي','الدوري الجزائري'];
+const PS=['تسديدة قوية','تمرير دقيق','سرعة خاطفة','جدار دفاعي','رد فعل الحارس'];
+/* قاعدة اللاعبين من أسماء اللعبة نفسها */
+const DB={}, nation={};
+const teams=TEAMS.filter(t=>NAMES[t.c]);
+teams.forEach(t=>{ if((t.type||'nat')==='nat') NAMES[t.c].split(',').forEach(n=>nation[n]=t.n); });
+teams.forEach(t=>NAMES[t.c].split(',').slice(0,11).forEach((_,i)=>{
+  const num=i+1, o=info(t,num), f=FORM[11].find(f=>f[3]===num), isNat=(t.type||'nat')==='nat';
+  const lg=['liga','epl','alg'].find(k=>TOURS[k].t.split(' ').includes(t.c));
+  DB[t.c+num]={id:t.c+num,name:o.name,photo:o.photo,ovr:o.power,pos:f[0],club:isNat?'منتخب '+t.n:t.n,lg:lg?TOURS[lg].n:(isNat?'دولي':'دوري آخر'),nat:nation[o.name]||'غير محددة'};
+}));
+const byOvr=Object.values(DB).sort((a,b)=>a.ovr-b.ovr);
+const starter=()=>FORM[11].map((f,i)=>byOvr.filter(p=>p.pos===f[0])[i].id);
+let U; try{ U=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!U){ const x=starter(); U={coins:1500,xp:0,own:x.slice(),sq:[x.slice(),x.slice(),x.slice()],cur:0,fm:'4-3-3',coach:0,fav:[],st:{},d:{},w:{},got:{},evo:{},done:{},log:[]}; }
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(U)); }catch(e){ toast('الذاكرة ممتلئة'); } };
+const card=id=>{ const p={...DB[id]}, e=U.evo[id]; if(U.got['sp'+id]) p.sp=U.got['sp'+id]; p.base=p.ovr; if(p.sp) p.ovr+=2; if(e&&e.done){ p.ovr+=2; p.ps=e.ps; } p.ovr=Math.min(99,p.ovr); return p; };
+const stats=p=>{ const b={GK:[-25,-35,-12,-22,0,-6],DF:[-6,-28,-12,-14,3,1],MF:[-7,-9,2,0,-12,-7],FW:[3,2,-9,1,-40,-6]}[p.pos]; return ['PAC','SHO','PAS','DRI','DEF','PHY'].map((n,i)=>[n,Math.max(30,Math.min(99,p.ovr+b[i]+(p.id.charCodeAt(0)+i*7)%7-3))]); };
+const tier=p=>p.sp||(p.ovr>=89?'SPECIAL':p.ovr>=86?'RARE':p.ovr>=83?'GOLD':p.ovr>=80?'SILVER':'BRONZE');
+const html=(id,x='')=>{ const p=card(id); return `<div class="uc ${tier(p).split(' ')[0]}" data-id="${id}" ${x}><b>${p.ovr}</b> <small>${p.pos} · ${tier(p)}</small><div class="ph" style="${p.photo?`background-image:url(${p.photo})`:''}">${p.photo?'':p.name[0]}</div><strong>${p.name}</strong><div class="s">${stats(p).map(s=>`<span>${s[0]} ${s[1]}</span>`).join('')}</div><small>${p.club}<br>${p.nat} · ${p.lg}${p.ps?'<br>★ '+p.ps:''}</small></div>`; };
+const xi=()=>U.sq[U.cur];
+const rating=(l=xi())=>Math.round(l.reduce((a,i)=>a+card(i).ovr,0)/11);
+const chem=()=>{ const l=xi().map(card); return l.reduce((s,p)=>{ const n=k=>l.filter(q=>q[k]===p[k]&&p[k]!=='غير محددة').length-1; return s+Math.min(3,Math.floor(n('club')/2)+Math.floor(n('nat')/2)+Math.floor(n('lg')/3)+(p.lg===COACH[U.coach]?1:0)); },0); };
+let ac; const beep=f=>{ if(S.sound===false) return; try{ ac=ac||new AudioContext(); const o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.06,ac.currentTime); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.12); }catch(e){} };
+const give=(r)=>{ if(r.c) U.coins+=r.c; if(r.x) U.xp+=r.x; if(r.p){ if(U.own.includes(r.p)) U.coins+=500; else U.own.push(r.p); if(r.sp) U.got['sp'+r.p]=r.sp; fresh=r.p; } beep(880); };
+const rtxt=r=>[r.c&&r.c+' 🪙',r.x&&r.x+' XP',r.p&&('بطاقة '+(r.sp||'')+' '+DB[r.p].name+' (أو 500 🪙 إن كانت لديك)')].filter(Boolean).join(' + ');
+/* مكافآت الموسم ثابتة ومعروفة مسبقاً */
+const SP=['TOTW','HERO','ICON','TEAM OF THE SEASON'];
+const pass=i=>i%5?{c:200+i*20}:{p:byOvr[Math.floor(byOvr.length*(.6+i/110))].id,sp:SP[(i/5-1)%4]};
+const OB=[['يومية','d','m',3,'العب 3 مباريات',300,100],['يومية','d','g',5,'سجل 5 أهداف',400,100],['يومية','d','fw',1,'سجل هدفاً بمهاجم',200,50],
+['أسبوعية','w','win',2,'حقق انتصارين',600,200],['أسبوعية','w','cs',1,'حافظ على نظافة شباكك',500,150],
+['موسمية','s','win',15,'فز في 15 مباراة',3000,800],['إنجازات','s','g',100,'سجل 100 هدف',5000,1000],['للمبتدئين','s','m',1,'العب أول مباراة',300,100]];
+const SBC=[['تقييم الفريق 84+',()=>rating()>=84,{c:1500,x:200}],['7 من نفس الدوري',()=>most('lg')>=7,{c:1000,x:200}],['5 من نفس الجنسية',()=>most('nat')>=5,{c:1200,x:200}],['4 من نفس النادي',()=>most('club')>=4,{c:800,x:150}]];
+const most=k=>{ const c={}; xi().forEach(i=>{ const v=DB[i][k]; if(v!=='غير محددة') c[v]=(c[v]||0)+1; }); return Math.max(0,...Object.values(c)); };
+const bag=p=>{ if(p==='d'){ if(U.d.k!==day()) U.d={k:day()}; return U.d; } if(p==='w'){ if(U.w.k!==week()) U.w={k:week()}; return U.w; } return U.st; };
+const add=k=>['d','w','s'].forEach(p=>{ const b=bag(p); b[k]=(b[k]||0)+1; });
+/* الواجهة */
+const root=document.createElement('div'); root.id='ut'; root.hidden=true; Q('#app').appendChild(root);
+let tab='الرئيسية', sel=null, fresh=null, find='', filt='', draft=null, live=null, cup=0;
+const btn=(a,t,off)=>`<button data-u="${a}" ${off?'disabled':''}>${t}</button>`;
+const row=(t,a)=>`<div class="r"><span>${t}</span>${a}</div>`;
+const V={
+'الرئيسية':()=>`<h3>تقييم ${rating()} · كيمياء ${chem()}/33</h3><div class="g">${xi().map(i=>html(i)).join('')}</div>${row('حدث الأسبوع: الفوز في Squad Battles يمنح 100 🪙 إضافية',btn('t:اللعب','العب'))}${U.log.slice(-4).reverse().map(t=>row(t,'')).join('')}`,
+'التشكيلة':()=>{ let k=1; const lines=FM[U.fm].map(n=>{const a=xi().slice(k,k+n);k+=n;return a}); return `<div>${[0,1,2].map(i=>btn('sq:'+i,'تشكيلة '+(i+1),i===U.cur)).join('')}</div><div>${Object.keys(FM).map(f=>btn('fm:'+f,f,f===U.fm)).join('')}</div>${row('المدرب: دوري '+COACH[U.coach],btn('coach','غيّر'))}<h3>تقييم ${rating()} · كيمياء ${chem()}/33</h3><p>اسحب لاعباً على آخر، أو المس الأول ثم الثاني. للتبديل بلاعب من النادي المسه هنا ثم اختره من «النادي».</p><div class="pitch">${[...lines.reverse(),[xi()[0]]].map(l=>`<div>${l.map(i=>html(i,`draggable="true" data-u="sw:${i}"${sel===i?' data-on':''}`)).join('')}</div>`).join('')}</div>`; },
+'النادي':()=>{ const l=(filt==='سوق'?byOvr.map(p=>p.id).filter(i=>!U.own.includes(i)):U.own.filter(i=>!filt||(filt==='★'?U.fav.includes(i):DB[i].pos===filt))).filter(i=>DB[i].name.includes(find)).sort((a,b)=>card(b).ovr-card(a).ovr).slice(0,40); return `<input id="uf" placeholder="ابحث عن لاعب" value="${find.replace(/"/g,'')}"><div>${[['','الكل'],['GK','GK'],['DF','DF'],['MF','MF'],['FW','FW'],['★','المفضلة'],['سوق','السوق']].map(f=>btn('f:'+f[0],f[1],f[0]===filt)).join('')}</div><div class="g">${l.map(i=>`<div>${html(i)}${filt==='سوق'?btn('buy:'+i,'شراء '+price(i)+' 🪙',U.coins<price(i)):btn('use:'+i,'للتشكيلة',!sel||xi().includes(i))+btn('fav:'+i,U.fav.includes(i)?'★':'☆')}</div>`).join('')}</div>`; },
+'المهام':()=>OB.map((o,n)=>{ const b=bag(o[1]), v=Math.min(o[3],b[o[2]]||0), got=b['c'+n]; return row(`<small>${o[0]}</small><br>${o[4]}<br><progress max="${o[3]}" value="${v}"></progress> ${v}/${o[3]}<br><small>${o[5]} 🪙 + ${o[6]} XP</small>`,btn('ob:'+n,got?'تم الاستلام':'CLAIM REWARD',got||v<o[3])); }).join(''),
+'SBC':()=>'<p>تُفحص تشكيلتك الحالية ولا تخسر أي لاعب.</p>'+SBC.map((s,n)=>row(s[0]+'<br><small>'+rtxt(s[2])+'</small>',btn('sbc:'+n,U.done[n]?'مكتمل':'قدّم',U.done[n]||!s[1]()))).join(''),
+'التطوير':()=>'<p>لاعب بتقييم 86 أو أقل: العب به مباراتين فيحصل على +2 وإحصائيات أعلى وPlayStyle. تبقى البطاقة الأصلية معروضة.</p>'+U.own.filter(i=>DB[i].ovr<=86).map(i=>{ const e=U.evo[i]; return row(DB[i].name+' '+(e&&e.done?`: ${DB[i].ovr} ← ${card(i).ovr} (★ ${e.ps})`:`: ${card(i).ovr} ← ${card(i).ovr+2}`),btn('evo:'+i,e?(e.done?'مطوّر':e.n+'/2'):'طوّر',!!e)); }).join(''),
+'الموسم':()=>{ const lv=Math.min(40,Math.floor(U.xp/200)); return `<h3>المستوى ${lv}/40</h3><progress max="200" value="${lv<40?U.xp%200:200}"></progress>`+Array.from({length:40},(_,k)=>{const i=k+1;return row(i+'. '+rtxt(pass(i)),btn('sp:'+i,U.got[i]?'✓':'استلم',U.got[i]||i>lv))}).join(''); },
+'الرانك':()=>row('الرانك الأسبوعي',btn('rank','افتح')),
+'اللعب':()=>row('SQUAD BATTLES ضد الذكاء الاصطناعي',['سهل','متوسط','صعب'].map((t,i)=>btn('play:'+i,t)).join(''))+row('TOURNAMENTS: ثلاثة انتصارات متتالية، الجائزة 2000 🪙. الدور '+(cup+1)+'/3',btn('cup','العب'))+row('FUT DRAFT: اختر 11 لاعباً ثم العب. الفوز 800 🪙',btn('draft','ابدأ'))+(draft?`<h3>اختر ${FORM[11][draft.length][0]} (${draft.length+1}/11)</h3><div class="g">${byOvr.filter(p=>p.pos===FORM[11][draft.length][0]&&!draft.includes(p.id)).sort(()=>Math.random()-.5).slice(0,3).map(p=>html(p.id,`data-u="pick:${p.id}"`)).join('')}</div>`:'')
+};
+const price=i=>(card(i).ovr-70)**2*12;
+function draw(){ root.className=(U.skin?'skin ':'')+(U.frame||''); root.innerHTML=`<header><b>ABTAL 27 <em>ULTIMATE TEAM</em> ${U.title||''}</b><span>${U.coins} 🪙 · ${U.xp} XP</span>${btn('x','✕')}</header><nav>${Object.keys(V).map(t=>btn('t:'+t,t,t===tab)).join('')}</nav>${fresh?`<div class="new"><h3>لاعب جديد!</h3>${html(fresh)}${btn('ok','تمام')}</div>`:''}<main>${V[tab]()}</main>`;
+  const f=Q('#uf'); if(f) f.onchange=()=>{ find=f.value.trim(); draw(); }; }
+function swap(a,b){ const l=xi(), i=l.indexOf(a), j=l.indexOf(b); if(DB[a].pos==='GK'!==(DB[b].pos==='GK')){ toast('الحارس يُبدَّل بحارس فقط'); return; } l[i]=b; if(j>=0) l[j]=a; }
+function match(list,diff,mode){
+  const d={n:'ABTAL UT',c:'UTX',r:rating(list),type:'ut',kit:U.kit?['#8b0f1f','#8b0f1f','#ffd76a']:['#111633','#111633','#ffc62b'],alt:['#ffffff','#ffffff','#111633']};
+  let h=TEAMS.findIndex(t=>t.c==='UTX'); if(h<0) h=TEAMS.push(d)-1; else TEAMS[h]=d;
+  list.forEach((id,i)=>PL['UTX'+FORM[11][i][3]]={name:DB[id].name,photo:DB[id].photo});
+  const n=FORM[11].map(f=>f[3]), c=FM[U.fm], pos=[[-1.2,0]];
+  c.forEach((q,r)=>{ for(let j=0;j<q;j++) pos.push([-.65+r*1.2/(c.length-1),q>1?-.75+j*1.5/(q-1):0]); });
+  try{ localStorage.setItem('abt_sq_UTX11',JSON.stringify({f:'',xi:n,pos,bench:[12,13,14,15,16,17,18],cap:n[10],tac:0})); }catch(e){}
+  const opp=teams.map(t=>TEAMS.indexOf(t)).sort((a,b)=>TEAMS[a].r-TEAMS[b].r), third=Math.floor(opp.length/3);
+  const o=opp[third*diff+Math.floor(Math.random()*third)];
+  const old={size:S.size,diff:S.diff}; S.size=11; S.diff=diff; root.hidden=true;
+  const next={list,mode,old,diff,h,o}; startMatch(h,o); live=next;
+}
+const restore=()=>{ if(live){ Object.assign(S,live.old); live=null; save(); try{ localStorage.setItem('malaab',JSON.stringify(S)); }catch(e){} } };
+const oS=startMatch; startMatch=(a,b)=>{ const again=live&&a===live.h; if(!again) restore(); oS(a,b); };
+const oG=goalScored; goalScored=s=>{ oG(s); if(live&&M.goal.team===0){ add('g'); if(M.goal.hero&&FORM[11].some(f=>f[0]==='FW'&&f[3]===M.goal.hero.num)) add('fw'); save(); } };
+const oE=endMatch; endMatch=()=>{ const L=live, a=L&&M.teams[0].score, b=L&&M.teams[1].score; oE(); if(!L) return;
+  add('m'); const win=a>b; let c=win?300+L.diff*150:100;
+  if(win){ add('win'); if(L.mode==='sb') c+=100; if(L.mode==='draft') c+=800; }
+  if(b===0) add('cs');
+  if(L.mode==='cup'){ cup=win?cup+1:0; if(cup===3){ c+=2000; cup=0; } }
+  if(L.mode!=='draft') L.list.forEach(i=>{ const e=U.evo[i]; if(e&&!e.done&&++e.n>=2) e.done=1; });
+  U.coins+=c; U.xp+=win?150:60; U.log.push(`${a}-${b} · +${c} 🪙`); U.log=U.log.slice(-20); restore();
+  const r=Q('#rMain'); r.textContent='العودة إلى Ultimate Team'; r.onclick=()=>{ toMenu(); open(); };
+};
+document.addEventListener('click',e=>{ if(e.target.id==='quit'||e.target.id==='rMenu') restore(); },true);
+root.onclick=e=>{ const t=e.target.closest('[data-u]'); if(!t||t.disabled) return; const [a,v]=t.dataset.u.split(':'); beep(520);
+  if(a==='rank') return ABTRank.open(); if(a==='x') root.hidden=true; if(a==='t') tab=v; if(a==='ok') fresh=null;
+  if(a==='sq'){ U.cur=+v; sel=null; } if(a==='fm') U.fm=v; if(a==='coach') U.coach=(U.coach+1)%COACH.length;
+  if(a==='sw'){ if(sel&&sel!==v){ swap(sel,v); sel=null; } else sel=sel?null:v; }
+  if(a==='use'){ swap(sel,v); sel=null; tab='التشكيلة'; }
+  if(a==='fav') U.fav=U.fav.includes(v)?U.fav.filter(i=>i!==v):[...U.fav,v];
+  if(a==='f') filt=v;
+  if(a==='buy'&&U.coins>=price(v)){ U.coins-=price(v); U.own.push(v); fresh=v; }
+  if(a==='ob'){ const o=OB[v], b=bag(o[1]); if(!b['c'+v]&&(b[o[2]]||0)>=o[3]){ b['c'+v]=1; give({c:o[5],x:o[6]}); } }
+  if(a==='sbc'&&!U.done[v]&&SBC[v][1]()){ U.done[v]=1; give(SBC[v][2]); }
+  if(a==='sp'&&!U.got[v]){ U.got[v]=1; give(pass(+v)); }
+  if(a==='evo') U.evo[v]={n:0,ps:DB[v].pos==='GK'?PS[4]:PS[DB[v].pos==='FW'?0:DB[v].pos==='MF'?1:3]};
+  if(a==='draft') draft=[];
+  if(a==='pick'){ draft.push(v); if(draft.length===11){ const l=draft; draft=null; save(); return match(l,1,'draft'); } }
+  if(a==='play'){ save(); return match(xi(),+v,'sb'); }
+  if(a==='cup'){ save(); return match(xi(),cup,'cup'); }
+  save(); draw();
+};
+let drag; root.ondragstart=e=>drag=e.target.dataset.id; root.ondragover=e=>e.preventDefault();
+root.ondrop=e=>{ const t=e.target.closest('.pitch [data-id]'); if(t&&drag&&t.dataset.id!==drag){ e.preventDefault(); swap(drag,t.dataset.id); sel=null; save(); draw(); } };
+function open(){ root.hidden=false; draw(); }
+/* تفعيل أزرار Ultimate Team في القائمة الرئيسية */
+document.querySelectorAll('#lst [data-a="soon"],#lst .sq,#lst .play').forEach(b=>{ if(b.textContent.includes('اللغة')) return; b.disabled=false; b.style.cssText+=';pointer-events:auto;opacity:1;cursor:pointer'; b.onclick=open; b.querySelectorAll('i').forEach(i=>i.remove()); if(b.matches('.play')) b.textContent='العب الآن'; b.querySelectorAll('div').forEach(d=>{ if(d.textContent.includes('قريباً')) d.textContent='ابنِ فريقك الأسطوري'; }); });
+window.ABTUT={open, claimed:w=>!!(U.rw||{})[w], reward(w,t){ U.rw=U.rw||{}; if(U.rw[w]) return; U.rw[w]=1; const pl=k=>byOvr[byOvr.length-k].id;
+ if(t===0) give({c:800}); if(t===1) give({p:pl(30)}); if(t===2) U.skin=1; if(t===3) give({c:2500,x:500}); if(t===4) U.kit=1; if(t===5) U.frame='gold'; if(t===6) give({p:pl(3),sp:'HERO'}); if(t===7){ U.frame='legend'; U.title='👑 أسطورة أبطال'; } save(); toast('استلمت مكافأة الأسبوع'); }};
+})();
+</script>
+<style>#rk{position:fixed;inset:0;z-index:61;overflow:auto;direction:rtl;text-align:center;color:#fff;font:700 13px var(--body);background:radial-gradient(circle at 50% 0,#6b1020,#080a1c 60%);padding:calc(8px + env(safe-area-inset-top)) 10px 24px}#rk[hidden]{display:none}
+#rk button{width:auto;margin:4px;padding:9px 14px;border:1px solid #ffc62b;border-radius:9px;background:#17204a;color:#fff}#rk progress{width:min(300px,80%)}
+#rk .row{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:480px;margin:5px auto;padding:8px;border-radius:10px;background:#121a3d}#rk img{width:34px;height:34px;border-radius:50%}
+#rk .p1{background:linear-gradient(90deg,#8a6300,#3a2a00)}#rk .p2{background:linear-gradient(90deg,#66707e,#262b36)}#rk .p3{background:linear-gradient(90deg,#80461f,#301a0c)}
+.em{filter:drop-shadow(0 10px 12px #000a);animation:emspin 6s ease-in-out infinite}@keyframes emspin{50%{transform:perspective(500px) rotateY(28deg)}}
+.pop{position:fixed;top:30%;left:0;right:0;z-index:90;text-align:center;font:italic 900 44px sans-serif;color:#ffd76a;text-shadow:0 4px #7a0d18;pointer-events:none;animation:pop .5s}.pop.gm{text-shadow:0 0 30px #ff1f3d}@keyframes pop{from{transform:scale(.2);opacity:0}}
+#ut.skin .uc{outline:2px solid #ffd76a;box-shadow:0 0 14px #ffd76a}#ut.gold{border:4px solid #ffc62b}#ut.legend{border:5px double #ff334d;box-shadow:inset 0 0 40px #ffc62b}
+@media(prefers-reduced-motion:reduce){.em,.pop{animation:none}}</style>
+<script>
+(()=>{
+const TH=[0,50,110,180,260,350,450,560,680,820,970,1130,1310,1510,1730,1970,2240,2540,2870,3240,3650,4200];
+const TN=['BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','HEROIC','MASTER','GRAND MASTER'], COL=['#b87333','#c9d2de','#ffc62b','#59e0d0','#6db3ff','#ff5a4f','#c46bff','#ffc62b'];
+const RW=['800 🪙','بطاقة لاعب','تصميم بطاقة','2500 🪙 و500 XP','زي خاص','إطار ذهبي','بطاقة خاصة','لقب «أسطورة أبطال» وإطار أسطوري'];
+const idx=p=>TH.filter(t=>p>=t).length-1, tier=p=>Math.floor(idx(p)/3), name=p=>idx(p)===21?TN[7]:TN[tier(p)]+' '+['I','II','III'][idx(p)%3];
+const wn=()=>Math.floor((Date.now()/864e5+3)/7), wk=()=>'w'+wn();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)));
+const emblem=(p,s)=>{ const c=idx(p)===21?'#e0162b':COL[tier(p)]; return `<svg class="em" width="${s}" viewBox="0 0 100 110"><defs><linearGradient id="g${tier(p)}" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="#1a0b12"/></linearGradient></defs><path d="M50 3 95 22 86 78 50 107 14 78 5 22Z" fill="url(#g${tier(p)})" stroke="#ffd76a" stroke-width="4"/><path d="M50 25 58 46 80 47 63 61 69 83 50 70 31 83 37 61 20 47 42 46Z" fill="#fff" opacity=".9"/></svg>`; };
+const box=document.createElement('div'); box.id='rk'; box.hidden=true; document.querySelector('#app').appendChild(box);
+let me={}, top=[], pos=0, view='home', msg='', uid=null, subs=[], cc='DZ', last=null, fn;
+try{ cc=localStorage.getItem('abtalFlag')||'DZ'; }catch(e){}
+const user=()=>window.ABTCloud&&ABTCloud.user;
+const load=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+async function connect(){
+  const u=user(); if(!u) return false;
+  if(!firebase.functions) await load('https://www.gstatic.com/firebasejs/13.5.1/firebase-functions-compat.js');
+  fn=n=>firebase.functions().httpsCallable(n);
+  if(uid===u.uid+wk()) return true;
+  subs.forEach(f=>f()); uid=u.uid+wk(); last=null; const db=firebase.firestore(), fail=()=>{ msg='تعذر قراءة الرانك. تحقق من القواعد والإنترنت.'; draw(); };
+  subs=[db.collection('ranks').doc(u.uid).onSnapshot(s=>{ me=s.data()||{}; const p=cur().pts; if(last!==null&&p>last) notify(p-last,p); if(!s.metadata.fromCache) last=p; draw(); },fail),
+    db.collection('weeks/'+wk()+'/p').orderBy('pts','desc').limit(100).onSnapshot(s=>{ top=s.docs.map(d=>({id:d.id,...d.data()})); position(); draw(); },fail)];
+  return true;
+}
+const position=()=>fn('rankPosition')().then(r=>{ pos=r.data.pos; draw(); }).catch(()=>{});
+const cur=()=>(me.hist||{})[wk()]||{pts:0,wins:0};
+function notify(n,p){ const gm=p>=4200&&p-n<4200, e=document.createElement('div'); e.className='pop'+(gm?' gm':''); e.innerHTML=gm?emblem(p,140)+'<br>GRAND MASTER':'+'+n+' SCORE'; document.body.appendChild(e); setTimeout(()=>e.remove(),gm?5000:2800); }
+const left=()=>{ const s=Math.max(0,((wn()+1)*7-3)*864e5-Date.now())/1000|0; return `${s/86400|0} يوم ${String(s%86400/3600|0).padStart(2,'0')}:${String(s%3600/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+function draw(){
+  if(box.hidden) return; const c=cur(), i=idx(c.pts), next=TH[i+1];
+  let h='';
+  if(!user()) h='<p>سجّل الدخول بحساب Google أو Facebook من زر «☁️ حسابي» في القائمة الرئيسية، ثم افتح الرانك.</p>';
+  else if(view==='home') h=`${emblem(c.pts,170)}<h2 style="color:${COL[tier(c.pts)]}">${name(c.pts)}${i===21&&pos?' #'+pos:''}</h2><h1>${c.pts} SCORE</h1><progress max="${next?next-TH[i]:1}" value="${next?c.pts-TH[i]:1}"></progress><p>${next?'باقي '+(next-c.pts)+' للرتبة التالية':'أعلى رتبة'}</p><p>الانتصارات: ${c.wins} · ترتيبك: ${pos?'#'+pos:'—'}<br>ينتهي الأسبوع بعد <span id="rkT">${left()}</span><br>أفضل رتبة: ${name(me.best||0)}</p><label>دولتك <select id="rkC">${['DZ','MA','TN','EG','LY','SA','QA','AE','IQ','JO','PS','SY','FR','ES','GB','BR'].map(x=>`<option value="${x}" ${x===cc?'selected':''}>${flag(x)} ${x}</option>`).join('')}</select></label><button data-r="play">العب مباراة Ranked</button><button data-r="top">LEADERBOARD</button><button data-r="rw">RANK REWARDS</button><p><small>أنشئ غرفة أو انضم إليها، ويجب أن يدخل اللاعبان من زر Ranked.</small></p>`;
+  else if(view==='top') h='<h2>أفضل 100 هذا الأسبوع</h2>'+(top.length?top.map((p,k)=>`<div class="row p${k<3?k+1:''}"><b>${['🥇','🥈','🥉'][k]||k+1}</b><img src="${esc(p.photo)}" alt=""><span>${flag(p.flag)} ${esc(p.name)}<br><small>${name(p.pts)}</small></span><b>${p.pts}</b></div>`).join(''):'<p>لا توجد نقاط بعد. كن أول المتصدرين.</p>');
+  else h='<h2>مكافآت نهاية الأسبوع</h2>'+TN.map((t,k)=>`<div class="row"><b>${t}</b><span>${RW[k]}</span></div>`).join('')+'<h2>الأسابيع السابقة</h2>'+Object.entries(me.hist||{}).filter(([w])=>w!==wk()).sort().reverse().map(([w,r])=>`<div class="row"><span>${new Date((w.slice(1)*7-3)*864e5).toLocaleDateString('ar')}<br>${name(r.pts)} · ${r.pts}</span><button data-r="get:${w}" ${ABTUT.claimed(w)?'disabled':''}>${ABTUT.claimed(w)?'تم الاستلام':'استلم'}</button></div>`).join('');
+  box.innerHTML=`<button data-r="${view==='home'?'x':'home'}">رجوع</button>${msg?'<p>'+esc(msg)+'</p>':''}${h}`;
+  const s=box.querySelector('#rkC'); if(s) s.onchange=()=>{ cc=s.value; try{ localStorage.setItem('abtalFlag',cc); }catch(e){} };
+}
+box.onclick=e=>{ const b=e.target.closest('[data-r]'); if(!b) return; const [a,v]=b.dataset.r.split(':');
+  if(a==='x') box.hidden=true; if(['home','top','rw'].includes(a)) view=a;
+  if(a==='get') ABTUT.reward(v,tier(me.hist[v].pts));
+  if(a==='play'){ window.ABT_RANKED=true; box.hidden=true; document.querySelector('#ut').hidden=true; const o=[...document.querySelectorAll('#menu button')].find(x=>x.textContent.includes('أونلاين')); if(o) o.click(); else toast('زر الأونلاين غير موجود'); return; }
+  draw();
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('#menu button'); if(b&&e.isTrusted&&b.textContent.includes('أونلاين')) window.ABT_RANKED=false; },true);
+setInterval(()=>{ const t=box.querySelector('#rkT'); if(t&&!box.hidden) t.textContent=left(); if(user()) connect().catch(()=>{}); },1000);
+window.ABTRank={
+  open(){ box.hidden=false; view='home'; msg=''; draw(); connect().then(ok=>{ if(ok) position(); }).catch(()=>{ msg='تعذر الاتصال بالسيرفر'; draw(); }); },
+  report(code,side,h,g){ if(!window.ABT_RANKED) return; const k=code+side+h+g; if(this.k===k&&Date.now()-this.t<60000) return; this.k=k; this.t=Date.now();
+    connect().then(ok=>{ if(!ok) return toast('سجّل الدخول لتُحتسب النقاط'); return fn('rankReport')({code,side,h,g,flag:cc}).then(r=>{ if(r.data.state==='mismatch') toast('لم تُحتسب: النتيجتان مختلفتان'); if(r.data.state==='limit') toast('لم تُحتسب: بلغت حد المباريات'); position(); }); }).catch(()=>toast('تعذر إرسال النتيجة للسيرفر')); }
 };
 })();
 </script>
